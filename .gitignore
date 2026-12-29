@@ -1,0 +1,9 @@
+# Credenciales y datos de clientes de la tienda (se regeneran al arrancar)
+reposteria-boutique/datos/CLAVE-INICIAL.txt
+reposteria-boutique/datos/admin.json
+reposteria-boutique/datos/correo.json
+reposteria-boutique/datos/pedidos.json
+reposteria-boutique/datos/mensajes.json
+reposteria-boutique/datos/presupuestos.json
+*.tmp
+node_modules/

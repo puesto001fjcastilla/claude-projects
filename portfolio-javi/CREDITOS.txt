@@ -1,0 +1,42 @@
+﻿Fotos de las demostraciones
+Todas vienen de Unsplash, con licencia gratuita para uso comercial: https://unsplash.com/license
+
+casa-rural/fotos/pueblo.webp  -  d kah  -  photo-1614709870429-aeceeee7bf11
+casa-rural/fotos/calle.webp  -  Antonio Morillas  -  photo-1692824892447-822ff28731d1
+casa-rural/fotos/escalera.webp  -  Patricia Rodríguez  -  photo-1547321159-00cc7a33ad36
+casa-rural/fotos/patio.webp  -  Miguel Martín Ruiz  -  photo-1797071746746-25d5bdb4ec20
+casa-rural/fotos/fachada.webp  -  inma santiago  -  photo-1629223397073-86011ec8cb2c
+casa-rural/fotos/rincon.webp  -  Andrew Pons  -  photo-1634736794027-3297ad344057
+casa-rural/fotos/mesa.webp  -  Ovidiu  -  photo-1696526001111-8402afa96dfe
+casa-rural/fotos/porche.webp  -  Annie Spratt  -  photo-1539539345557-80fc2c7ace5a
+casa-rural/fotos/salon.webp  -  David Todd McCarty  -  photo-1755633128337-69788f9e8ed7
+casa-rural/fotos/hab-barranco.webp  -  Grant Durr  -  photo-1658595149209-c935e9a01b4e
+casa-rural/fotos/hab-parra.webp  -  Anne Nygård  -  photo-1567111231229-8765962a4730
+casa-rural/fotos/hab-arriba.webp  -  Steven Van Elk  -  photo-1699629208190-672f7ef56d7b
+casa-rural/fotos/hab-horno.webp  -  Toa Heftiba  -  photo-1625579002297-aeebbf69de89
+casa-rural/fotos/atardecer.webp  -  Simon Mullen  -  photo-1792697835790-be04a7bb158c
+casa-rural/fotos/sendero.webp  -  Miguel Alonso  -  photo-1624368343701-a5fa860bd239
+restaurante/fotos/mesa.webp  -  CHUTTERSNAP  -  photo-1656423521731-9665583f100c
+restaurante/fotos/montaditos.webp  -  Culinarissimo  -  photo-1786918467164-ab98dce2293c
+restaurante/fotos/tortilla.webp  -  Paul  -  photo-1781115650881-bc5d55bd31d2
+restaurante/fotos/bravas.webp  -  Nacho Carretero Molero  -  photo-1565599837634-134bc3aadce8
+restaurante/fotos/pizarra.webp  -  Veronika Hradilová  -  photo-1625418277638-6db2d521a78c
+restaurante/fotos/barra.webp  -  Raúl Mermans García  -  photo-1776191707227-109f5f3f09d3
+restaurante/fotos/salon.webp  -  Jessa Lundquist  -  photo-1710886480727-cd0a013fd6e0
+restaurante/fotos/entrada.webp  -  Jessa Lundquist  -  photo-1710886480714-160f31e39187
+restaurante/fotos/taburetes.webp  -  Marloes Hilckmann  -  photo-1585943018629-606022f28ac1
+restaurante/fotos/jamon.webp  -  Maite Paternain  -  photo-1732565432358-a8c95bc24ea3
+restaurante/fotos/cocina.webp  -  Duane Mendes  -  photo-1621494548002-bfc916172ead
+restaurante/fotos/emplatado.webp  -  Duane Mendes  -  photo-1621494268492-d01b98eba7e4
+restaurante/fotos/sarten.webp  -  Duane Mendes  -  photo-1621494547944-5ddbc84514b2
+restaurante/fotos/croquetas.webp  -  Alyona Yankovska  -  photo-1730406928830-25b6133a6ebb
+restaurante/fotos/carne.webp  -  Andrea Huls Pareja  -  photo-1682313014568-2ed4f520e020
+fisioterapia/fotos/rodilla.webp  -  yury kirillov  -  photo-1649751361457-01d3a696c7e6
+fisioterapia/fotos/hombro.webp  -  Sincerely Media  -  photo-1645005512968-0c1fe99f0093
+fisioterapia/fotos/espalda.webp  -  Julius Toltesi  -  photo-1768507423533-b87b62769758
+fisioterapia/fotos/pesas.webp  -  Sincerely Media  -  photo-1645005513713-9e2b92a687d3
+fisioterapia/fotos/goma.webp  -  Sincerely Media  -  photo-1645005512942-a17817fb7c11
+fisioterapia/fotos/correr.webp  -  Alora Griffiths  -  photo-1562771379-eafdca7a02f8
+fisioterapia/fotos/espera.webp  -  Amy Vosters  -  photo-1762625570087-6d98fca29531
+fisioterapia/fotos/casa.webp  -  Vitaly Gariev  -  photo-1714646442130-b64b96af082c
+restaurante/fotos/postre.webp  -  charlesdeluvio  -  photo-1514435390218-898a0e01517a

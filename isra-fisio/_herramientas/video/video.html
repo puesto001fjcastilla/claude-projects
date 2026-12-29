@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vídeo regalo — Isra Fisio</title>
+<!-- Composición 1080×1920 para el vídeo 9:16. render(t) dibuja el fotograma del segundo t.
+     Se abre desde el servidor local: http://localhost:4321/_herramientas/video/video.html  (?t=5 para ver un instante) -->
+<style>
+@font-face{font-family:"Archivo";font-weight:500 900;font-stretch:62% 125%;src:url(/fonts/archivo-latin.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400 700;src:url(/fonts/inter-latin.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#070b18}
+body{font-family:Inter,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#070b18}
+.abs{position:absolute}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+.disp{font-family:Archivo,sans-serif;font-stretch:72%;font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.01em}
+.eyebrow{font-size:30px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#7ea0ff}
+.center{left:0;right:0;text-align:center}
+.blue{color:#1f56ff}
+.soft{color:#7ea0ff}
+.scene{position:absolute;inset:0;opacity:0}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:90px 90px;mask-image:radial-gradient(circle at 50% 45%,#000 0,transparent 75%)}
+
+/* Escena 1 */
+#s1 .photo{left:190px;top:330px;width:700px;height:875px;border-radius:48px;overflow:hidden;box-shadow:0 60px 120px -40px rgba(0,0,0,.9),0 0 0 2px rgba(126,160,255,.25)}
+#s1 .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+#s1 h1{top:1290px;font-size:190px}
+#s1 p{top:1500px;font-size:56px;font-weight:600;color:rgba(255,255,255,.85)}
+
+/* Escena 2 */
+#s2 .logo{left:390px;top:330px;width:300px;height:300px;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 40px 90px -30px rgba(31,86,255,.8)}
+#s2 .logo img{width:100%;height:100%;object-fit:cover}
+#s2 .w{display:block;font-size:250px}
+#s2 .t{top:760px}
+#s2 .sub{top:1430px;font-size:44px;font-weight:600;color:rgba(255,255,255,.8)}
+#s2 .chips{top:1560px;display:flex;justify-content:center;gap:18px}
+.chip{padding:16px 30px;border-radius:999px;border:2px solid rgba(126,160,255,.35);background:rgba(31,86,255,.12);font-size:32px;font-weight:600}
+
+/* Escena 3: móvil */
+#s3 .cap{top:150px}
+#s3 .cap .k{font-size:30px}
+#s3 .cap h2{font-size:100px;margin-top:16px;min-height:200px}
+.phone{left:175px;top:470px;width:730px;height:1400px;border-radius:96px;background:#0c0f1a;padding:16px;box-shadow:0 0 0 3px #2a3150,0 80px 140px -40px rgba(0,0,0,.95),0 0 120px -20px rgba(31,86,255,.45)}
+.screen{position:relative;width:698px;height:1368px;border-radius:82px;overflow:hidden;background:#fff}
+.screen .page{position:absolute;left:0;top:0;width:698px}.screen .page img{display:block;width:698px;height:auto}
+.screen .hdr{position:absolute;left:0;top:0;width:698px;height:126px;background-repeat:no-repeat;background-size:698px auto;background-position:0 0}
+.island{position:absolute;left:50%;top:30px;transform:translateX(-50%);width:190px;height:52px;border-radius:30px;background:#000;z-index:3}
+.dots{position:absolute;left:0;right:0;top:1890px}
+
+/* Escena 4: ordenador */
+#s4 .cap{top:300px}
+#s4 .cap h2{font-size:110px;margin-top:16px}
+.win{left:60px;top:760px;width:960px;border-radius:26px;overflow:hidden;background:#11162a;box-shadow:0 0 0 2px #2a3150,0 80px 140px -40px rgba(0,0,0,.95),0 0 140px -30px rgba(31,86,255,.5)}
+.bar{height:66px;display:flex;align-items:center;gap:12px;padding:0 24px;background:#161c33}
+.bar i{width:18px;height:18px;border-radius:50%;display:block}
+.url{margin-left:20px;flex:1;height:40px;border-radius:20px;background:#0b1024;display:flex;align-items:center;padding:0 22px;font-size:22px;color:rgba(255,255,255,.7)}
+.view{position:relative;height:600px;overflow:hidden;background:#fff}
+.view img{position:absolute;left:0;top:0;width:960px}
+
+/* Escena 5: cifras */
+#s5 .cap{top:250px}
+#s5 .cap h2{font-size:104px;margin-top:20px}
+.stats{left:90px;right:90px;top:760px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.stat{border-radius:36px;padding:44px 40px;background:linear-gradient(160deg,rgba(31,86,255,.22),rgba(255,255,255,.03));border:2px solid rgba(126,160,255,.22)}
+.stat b{display:block;font-family:Archivo;font-stretch:70%;font-weight:900;font-size:150px;line-height:1}
+.stat > span{display:block;margin-top:14px;font-size:34px;font-weight:600;color:rgba(255,255,255,.8)}
+.stat small{font-size:60px;color:#7ea0ff}
+
+/* Escena 6: cierre */
+#s6 h2{top:400px;font-size:200px}
+#s6 .msg{top:1000px;font-size:46px;font-weight:500;line-height:1.4;color:rgba(255,255,255,.85);padding:0 110px}
+#s6 .from{top:1320px;font-size:34px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+#s6 .jc{left:320px;top:1400px;width:440px}
+#s6 .gold{position:absolute;left:390px;right:390px;top:1270px;height:3px;background:#c7b041}
+#fade{position:absolute;inset:0;background:#070b18;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grid"></div>
+  <div class="glow" id="g1" style="width:900px;height:900px;background:rgba(31,86,255,.45)"></div>
+  <div class="glow" id="g2" style="width:700px;height:700px;background:rgba(126,160,255,.25)"></div>
+
+  <section class="scene" id="s1">
+    <div class="abs photo"><img src="/img/isra-fisioterapeuta-granada-960.jpg" alt=""></div>
+    <h1 class="abs center disp">Isra,</h1>
+    <p class="abs center">tengo algo para ti…</p>
+  </section>
+
+  <section class="scene" id="s2">
+    <div class="abs logo"><img src="/img/logo-isra-fisio-fisioterapia-rendimiento-salud-720.jpg" alt=""></div>
+    <div class="abs center t disp"><span class="w">Tu nueva</span><span class="w blue">web</span></div>
+    <p class="abs center sub">Fisioterapia · Rendimiento · Salud</p>
+    <div class="abs center chips"><span class="chip">Granada</span><span class="chip">@isra_fisio_</span></div>
+  </section>
+
+  <section class="scene" id="s3">
+    <div class="abs center cap"><div class="eyebrow k">Isra Fisio · móvil</div><h2 class="disp" id="cap3"></h2></div>
+    <div class="abs phone"><div class="screen">
+      <div class="page" id="mob"></div>
+      <div class="hdr" id="mobHdr" style="background-image:url(movil-0.jpg)"></div>
+      <div class="island"></div>
+    </div></div>
+  </section>
+
+  <section class="scene" id="s4">
+    <div class="abs center cap"><div class="eyebrow">Y en ordenador</div><h2 class="disp">A lo <span class="blue">grande</span></h2></div>
+    <div class="abs win">
+      <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="url">🔒&nbsp; israfisio.vercel.app</div></div>
+      <div class="view"><img id="desk" src="/capturas/inicio-escritorio.jpg" alt=""></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s5">
+    <div class="abs center cap"><div class="eyebrow">Lista para Google</div><h2 class="disp">Para que te<br>encuentren en <span class="blue">Granada</span></h2></div>
+    <div class="abs stats">
+      <div class="stat" id="st1"><b><span data-n="13">0</span></b><span>páginas propias de servicios y lesiones</span></div>
+      <div class="stat" id="st2"><b><span data-n="100">0</span><small>/100</small></b><span>en SEO (Google Lighthouse)</span></div>
+      <div class="stat" id="st3"><b><span data-n="100">0</span><small>/100</small></b><span>en accesibilidad</span></div>
+      <div class="stat" id="st4"><b><span data-n="0.5" data-d="1">0</span><small> s</small></b><span>de carga en ordenador</span></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s6">
+    <h2 class="abs center disp">Mucho<br><span class="blue">éxito,</span><br>Isra</h2>
+    <p class="abs center msg">Que esta web te traiga muchos pacientes y muchos éxitos, dentro y fuera del tatami.</p>
+    <div class="gold"></div>
+    <p class="abs center from">Con cariño</p>
+    <img class="abs jc" src="javier-castilla-logo.svg" alt="">
+  </section>
+  <div id="fade"></div>
+</div>
+
+<script>
+const DUR = 33;
+const $ = s => document.querySelector(s);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, a, b) => cl((t - a) / (b - a));                 // progreso 0..1 entre a y b
+const eo = x => 1 - Math.pow(1 - x, 3);                         // ease-out
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; // ease-in-out
+const back = x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// Visibilidad de escena con fundido de entrada/salida
+const vis = (t, a, b, f = .45) => Math.min(p(t, a, a + f), 1 - p(t, b - f, b));
+const set = (el, o, tr = '') => { el.style.opacity = o; el.style.transform = tr; };
+const rise = (el, t, a, d = .7, dist = 80) => { const k = eo(p(t, a, a + d)); set(el, k, `translateY(${(1 - k) * dist}px)`); };
+
+// Móvil: paradas en píxeles CSS de la web (390 px de ancho) y su rótulo
+const S3 = 7.4, S3E = 19.2;
+const STOPS = [[0, 'Pensada<br>para <span class="blue">el móvil</span>'], [1784, 'Tu historia,<br><span class="blue">tu estilo</span>'], [5008, 'Tus servicios,<br><span class="blue">al detalle</span>'], [7766, '¿Dónde te duele?<br><span class="blue">Mapa interactivo</span>'], [11276, 'Tu Instagram,<br><span class="blue">dentro</span>'], [16767, 'Citas directas<br>por <span class="blue">WhatsApp</span>']];
+const MS = 698 / 390;
+document.getElementById('mob').innerHTML = Array.from({ length: 10 }, (_, n) => '<img src="movil-' + n + '.jpg" alt="">').join('');                                           // px CSS de la web -> px en pantalla del móvil
+
+function render(t) {
+  // Fondo vivo
+  set($('#g1'), 1, `translate(${-120 + Math.sin(t * .4) * 160}px, ${300 + Math.cos(t * .3) * 260}px)`);
+  set($('#g2'), 1, `translate(${520 + Math.cos(t * .35) * 140}px, ${1150 + Math.sin(t * .45) * 220}px)`);
+
+  // 1 · Intro (0–4,2)
+  const s1 = $('#s1'); s1.style.opacity = vis(t, 0, 4.2, .6);
+  const ph = s1.querySelector('.photo'); const k1 = eo(p(t, .1, 1.3));
+  set(ph, k1, `translateY(${(1 - k1) * 120}px) scale(${.92 + .08 * k1 + p(t, 1, 4.2) * .04})`);
+  rise(s1.querySelector('h1'), t, .9); rise(s1.querySelector('p'), t, 1.6, .8, 50);
+
+  // 2 · Tu nueva web (4,0–7,6)
+  const s2 = $('#s2'); s2.style.opacity = vis(t, 4.0, 7.6);
+  const lg = s2.querySelector('.logo'); const k2 = back(p(t, 4.2, 5.0)); set(lg, cl(p(t, 4.2, 4.6)), `scale(${.4 + .6 * k2}) rotate(${(1 - k2) * -12}deg)`);
+  const ws = s2.querySelectorAll('.w'); rise(ws[0], t, 4.5, .6, 140); rise(ws[1], t, 4.8, .6, 140);
+  ws[1].style.transform += ` scale(${1 + Math.max(0, Math.sin(p(t, 5.4, 6.2) * Math.PI)) * .06})`;
+  rise(s2.querySelector('.sub'), t, 5.3); rise(s2.querySelector('.chips'), t, 5.7);
+
+  // 3 · Recorrido en móvil (7,4–19,2)
+  const s3 = $('#s3'); s3.style.opacity = vis(t, S3, S3E);
+  const kp = eo(p(t, S3, S3 + .9)); set($('#s3 .phone'), 1, `translateY(${(1 - kp) * 500}px) rotate(${(1 - kp) * 6}deg)`);
+  const seg = (S3E - S3 - .6) / STOPS.length;                   // tiempo por parada
+  const local = t - (S3 + .5); const i = cl(Math.floor(local / seg), 0, STOPS.length - 1);
+  const inSeg = local - i * seg; const move = .75;
+  const prevY = i > 0 ? STOPS[i - 1][0] : 0;
+  const y = i === 0 ? 0 : prevY + (STOPS[i][0] - prevY) * eio(cl(inSeg / move));
+  $('#mob').style.transform = `translateY(${-y * MS}px)`;
+  $('#mobHdr').style.opacity = y > 40 ? 1 : 0;
+  const cap = $('#cap3'); if (cap.dataset.i != i) { cap.innerHTML = STOPS[i][1]; cap.dataset.i = i; }
+  const kc = eo(cl((inSeg - (i ? move * .6 : 0)) / .5)); set(cap, kc, `translateY(${(1 - kc) * 40}px)`);
+  if (i < STOPS.length - 1 && inSeg > seg - .25) cap.style.opacity = cl((seg - inSeg) / .25);
+
+  // 4 · Ordenador (19,0–23,6)
+  const s4 = $('#s4'); s4.style.opacity = vis(t, 19.0, 23.6);
+  rise($('#s4 .cap'), t, 19.2); const kw = eo(p(t, 19.3, 20.2)); set($('#s4 .win'), kw, `translateY(${(1 - kw) * 200}px) scale(${.9 + .1 * kw})`);
+  $('#desk').style.transform = `translateY(${-eio(p(t, 20.6, 23.4)) * 4711 * (960 / 1440)}px)`;
+
+  // 5 · Cifras (23,4–28,2)
+  const s5 = $('#s5'); s5.style.opacity = vis(t, 23.4, 28.2);
+  rise($('#s5 .cap'), t, 23.6);
+  ['#st1', '#st2', '#st3', '#st4'].forEach((id, n) => {
+    const a = 24.2 + n * .3, el = $(id); const k = back(p(t, a, a + .7)); set(el, cl(p(t, a, a + .3)), `scale(${.6 + .4 * k})`);
+    const sp = el.querySelector('[data-n]'); const v = +sp.dataset.n * eo(p(t, a + .2, a + 1.6));
+    sp.textContent = sp.dataset.d ? v.toFixed(1).replace('.', ',') : Math.round(v);
+  });
+
+  // 6 · Cierre (28,0–33)
+  const s6 = $('#s6'); s6.style.opacity = vis(t, 28.0, 40);
+  rise($('#s6 h2'), t, 28.3, .9, 120); rise($('#s6 .msg'), t, 29.2);
+  const kg = eo(p(t, 29.9, 30.6)); $('#s6 .gold').style.transform = `scaleX(${kg})`;
+  rise($('#s6 .from'), t, 30.2, .6, 30);
+  const kj = eo(p(t, 30.5, 31.4)); set($('#s6 .jc'), kj, `translateY(${(1 - kj) * 40}px) scale(${.9 + .1 * kj})`);
+  $('#fade').style.opacity = p(t, DUR - .5, DUR);
+}
+
+window.DUR = DUR; window.render = render;
+const q = new URLSearchParams(location.search);
+if (q.has('t')) document.fonts.ready.then(() => render(+q.get('t')));
+else if (!q.has('render')) { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; document.fonts.ready.then(loop); }
+</script>
+</body>
+</html>

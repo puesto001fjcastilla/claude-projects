@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fechas, precio y reserva | Casa del Tinao</title>
+<meta name="description" content="Consulta las fechas libres y el precio total de tu estancia.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="demo">Web de demostración: la casa y sus datos son inventados. <a href="../../index.html#trabajos">Volver al portfolio</a></div>
+<nav class="barra" aria-label="Principal"><a class="marca" href="index.html">Casa del Tinao</a><button class="abrir" type="button" aria-expanded="false">Menú</button><ul><li><a href="casa.html">La casa</a></li><li><a href="galeria.html">Galería</a></li><li><a href="alrededores.html">Alrededores</a></li><li><a href="reservas.html" class="boton" aria-current="page">Reservar</a></li></ul></nav>
+<main>
+<section class="banda"><div class="centro"><h1>Reservar</h1><p>De domingo a jueves, 120 € por noche. Viernes y sábado, 165 €. La limpieza cuesta 50 € por estancia.</p>
+<div class="reserva"><div><div class="mes"><button type="button" id="menos" aria-label="Mes anterior">←</button><h2 id="mes" aria-live="polite"></h2><button type="button" id="mas" aria-label="Mes siguiente">→</button></div><div class="dias" id="dias"></div><p style="margin-top:14px">Los días tachados están ocupados.</p></div>
+<form class="resumen" id="form"><p id="guia" role="status" style="margin:0;font-weight:600"></p><dl id="cuenta"></dl><label class="campo">Personas<select id="personas"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><label class="campo">Nombre<input id="nombre" autocomplete="name" required></label><label class="campo">Correo<input type="email" id="correo" autocomplete="email" required></label><button class="boton" id="pedir">Pedir estas fechas</button><div id="hecho" role="status"></div></form></div></div></section>
+<section class="banda claro"><div class="centro dos"><h2>Pago y cancelación</h2><div><details open><summary>¿Cómo se paga?</summary><p>Te confirmamos las fechas y reservas con una señal del 30 %. El resto se paga al llegar.</p></details><details><summary>¿Puedo cancelar?</summary><p>Sí, sin coste hasta 15 días antes. Después se pierde la señal, aunque puedes usarla para otra fecha.</p></details></div></div></section>
+</main>
+<footer class="banda"><div class="centro pie"><div><h3>Casa del Tinao</h3><p>Alojamiento rural completo para ocho personas en la Alpujarra granadina.</p></div><div><b>Contacto</b><p>Teléfono de muestra: 555 010 120<br>Entrada desde las 16:00<br>Salida hasta las 12:00</p></div><div><a href="casa.html">La casa</a><a href="galeria.html">Galería</a><a href="alrededores.html">Alrededores</a><a href="reservas.html">Reservar</a></div></div></footer>
+<script src="sitio.js"></script>
+</body>
+</html>
