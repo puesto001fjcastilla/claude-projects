@@ -1,0 +1,37 @@
+{
+    "version":  "0.0.1",
+    "configurations":  [
+                           {
+                               "name":  "iglesia",
+                               "runtimeExecutable":  "node",
+                               "runtimeArgs":  [
+                                                   "iglesia-luz-a-las-naciones/servidor.js"
+                                               ],
+                               "port":  3000
+                           },
+                           {
+                               "name":  "portfolio",
+                               "runtimeExecutable":  "node",
+                               "runtimeArgs":  [
+                                                   ".claude/servidor-portfolio.js"
+                                               ],
+                               "port":  4173
+                           },
+                           {
+                               "name":  "reposteria",
+                               "runtimeExecutable":  "node",
+                               "runtimeArgs":  [
+                                                   "reposteria-boutique/servidor.js"
+                                               ],
+                               "port":  4190
+                           },
+                           {
+                               "name":  "panel",
+                               "runtimeExecutable":  "node",
+                               "runtimeArgs":  [
+                                                   "panel-portfolio/servidor.js"
+                                               ],
+                               "port":  4180
+                           }
+                       ]
+}

@@ -1,0 +1,65 @@
+{
+  "nombre": "Almíbar",
+  "subtitulo": "Pastelería y obrador",
+  "ciudad": "Granada",
+  "direccion": "Calle de ejemplo, 12 · 18001 Granada",
+  "telefono": "600 000 000",
+  "whatsapp": "34600000000",
+  "email": "hola@almibar-granada.es",
+  "instagram": "https://www.instagram.com/",
+  "horario": "Lunes a sábado · 9:30–14:00 y 17:00–20:30\nDomingo · 10:00–14:00",
+  "aviso": "Encargos de tartas con 48 h de antelación. Envío en Granada desde 4,90 €.",
+  "envioPrecio": 4.9,
+  "envioGratisDesde": 60,
+  "antelacionObrador": 48,
+  "antelacionDespensa": 24,
+  "diasCerrado": [],
+  "franjas": [
+    "Mañana · 10:00–14:00",
+    "Tarde · 17:00–20:00"
+  ],
+  "pedidosAbiertos": true,
+  "portadaTitulo": "Tartas que hacen *fiesta*, hechas a mano en Granada.",
+  "portadaTexto": "Tartas por encargo, la despensa del repostero y la parte dulce de tus celebraciones. Horneamos cada mañana con mantequilla, fruta de temporada y chocolate de origen.",
+  "nosotrosTitulo": "Un obrador pequeño, de los de *antes*",
+  "nosotrosTexto": "Almíbar empezó en una cocina familiar, con recetas apuntadas a lápiz y la manía de hacer cada tarta como si fuera para nuestra propia fiesta.\n\nHoy seguimos igual, solo que con un horno más grande. No usamos premezclas ni conservantes: lo que ves en el mostrador se ha hecho esa mañana o la víspera.\n\nTambién queremos que hornees tú. Por eso vendemos los mismos ingredientes y utensilios que usamos cada día, y damos talleres en el obrador.",
+  "tamanos": [
+    {
+      "id": "6",
+      "nombre": "6 raciones",
+      "factor": 1
+    },
+    {
+      "id": "10",
+      "nombre": "10 raciones",
+      "factor": 1.55
+    },
+    {
+      "id": "15",
+      "nombre": "15 raciones",
+      "factor": 2.2
+    }
+  ],
+  "faq": [
+    {
+      "p": "¿Con cuánta antelación encargo una tarta?",
+      "r": "Las tartas de la tienda, con 48 horas. Las tartas a medida con decoración especial, con 5 días. Para bodas, mejor con uno a tres meses."
+    },
+    {
+      "p": "¿Hacéis envíos?",
+      "r": "En Granada capital y área metropolitana, con vehículo refrigerado: 4,90 €, gratis desde 60 €. Ingredientes y utensilios se envían a toda España."
+    },
+    {
+      "p": "¿Tenéis opciones sin gluten o veganas?",
+      "r": "Sí, bajo pedido. En el obrador se manipulan alérgenos, así que en caso de celiaquía o alergia grave consúltanos antes de encargar."
+    },
+    {
+      "p": "¿Cómo se paga?",
+      "r": "En tienda al recoger, por Bizum o con tarjeta. Para eventos pedimos una señal del 30 % para reservar la fecha."
+    },
+    {
+      "p": "¿Puedo cambiar o cancelar mi pedido?",
+      "r": "Sí, hasta 48 horas antes de la entrega. Después ya hemos empezado a prepararlo."
+    }
+  ]
+}

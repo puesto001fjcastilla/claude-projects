@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel del portfolio</title>
+<link rel="icon" href="/web/icono.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Inter;src:url(/web/fuentes/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--marino:#04134d;--azul:#2d3c75;--oro:#c7b041;--suave:#555e80;--linea:#dfe2eb;--fondo:#f5f6fa;--rojo:#a3263a;--verde:#2b6a3d;--ambar:#8a6400;--alto-barra:57px;--clasica:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fondo);color:var(--marino);font:15px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+h1,h2,h3{font-family:var(--clasica);font-weight:400;letter-spacing:-.01em;margin:0}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+kbd{font:500 11px Inter,sans-serif;border:1px solid currentColor;border-radius:4px;padding:1px 5px;opacity:.75}
+
+/* Menú lateral */
+.lateral{background:var(--marino);color:#fff;height:100vh;position:sticky;top:0;overflow:auto;padding:22px 14px;display:flex;flex-direction:column}
+.lateral .firma{display:block;padding:0 10px 4px}.lateral .firma img{width:150px;display:block}
+.lateral .sub{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#aab3d6;padding:0 10px 16px;margin:0}
+.buscar{display:flex;align-items:center;gap:8px;width:100%;background:#0d1d5e;border:1px solid #23347a;border-radius:8px;color:#c9cfea;padding:8px 10px;cursor:pointer;text-align:left;margin-bottom:6px}
+.buscar:hover{border-color:var(--oro);color:#fff}.buscar span{margin-right:auto}
+.buscar svg,.lateral nav svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lateral nav{display:grid;gap:2px}
+.lateral .grupo{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8d97bd;margin:16px 10px 6px}
+.lateral nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;color:#dfe3f3;transition:background .15s,color .15s}
+.lateral nav a:hover{background:#0d1d5e;color:#fff}
+.lateral nav a[aria-current]{background:#fff;color:var(--marino);font-weight:500}
+.lateral .pie{margin-top:auto;padding:18px 10px 0;font-size:12px;color:#8d97bd}
+.lateral .pie button{background:none;border:0;color:#c9cfea;cursor:pointer;padding:0;text-decoration:underline}
+
+/* Barra superior */
+.principal{min-width:0}
+.barra{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--linea);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px clamp(14px,2.5vw,28px)}
+.barra h1{font-size:24px;margin-right:auto}
+#estado{font-size:13px;color:var(--suave);display:flex;align-items:center;gap:6px;transition:color .2s}
+#estado::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde);transition:background .2s}
+#estado.pendiente{color:var(--ambar)}#estado.pendiente::before{background:var(--oro);animation:late 1.4s infinite}
+#estado.error{color:var(--rojo)}#estado.error::before{background:var(--rojo)}
+@keyframes late{50%{opacity:.35}}
+.icono{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--linea);background:#fff;cursor:pointer;color:var(--marino)}
+.icono:hover:not(:disabled){border-color:var(--marino)}.icono:disabled{opacity:.35;cursor:default}
+.icono svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.icono[aria-pressed=true]{background:var(--marino);color:#fff;border-color:var(--marino)}
+.interruptor{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--suave);cursor:pointer;user-select:none}
+.interruptor input{appearance:none;width:34px;height:20px;border-radius:99px;background:#c8cddd;position:relative;cursor:pointer;transition:background .2s;margin:0}
+.interruptor input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.interruptor input:checked{background:var(--verde)}.interruptor input:checked::after{transform:translateX(14px)}
+
+/* Zona de trabajo con vista en directo */
+.zona{display:grid;grid-template-columns:minmax(0,1fr)}
+.zona.con-directo{grid-template-columns:minmax(0,1fr) minmax(360px,44%)}
+.contenido{padding:clamp(16px,2.6vw,32px);max-width:1080px;width:100%}
+.directo{display:none;position:sticky;top:var(--alto-barra);height:calc(100vh - var(--alto-barra));border-left:1px solid var(--linea);background:#e9ebf2;flex-direction:column}
+.con-directo .directo{display:flex}
+.directo>header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--linea);font-size:13px}
+.directo>header b{font-weight:500;margin-right:auto;display:flex;align-items:center;gap:7px}
+.directo>header b::before{content:"";width:8px;height:8px;border-radius:50%;background:#d93b3b;animation:late 2s infinite}
+.lienzo{position:relative;flex:1;overflow:hidden;margin:12px;border-radius:10px;background:#fff;box-shadow:0 1px 4px #04134d1f}
+.lienzo iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff;transition:opacity .25s}
+.lienzo iframe.atras{opacity:0;pointer-events:none}
+.lienzo.grande{height:72vh;margin:0}
+.aviso-previa{margin:0 12px 12px;padding:10px 12px;border-radius:8px;background:#fbf6e6;color:var(--ambar);font-size:13px}
+
+.intro{color:var(--suave);margin:0 0 20px;max-width:72ch}
+#vista>div{animation:aparece .28s ease}
+@keyframes aparece{from{opacity:0;transform:translateY(8px)}}
+.tarjeta{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:clamp(16px,2.2vw,24px);margin-bottom:16px}
+.tarjeta>h2{font-size:23px;margin-bottom:4px}
+.ayuda{color:var(--suave);font-size:13px;margin:2px 0 16px;max-width:72ch}
+.campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.campos .entero{grid-column:1/-1}
+label{display:grid;gap:5px;font-size:13px;font-weight:500;align-content:start}
+label small{font-weight:400;color:var(--suave);font-size:12px}
+input:not([type=checkbox]),select,textarea{font:15px/1.45 Inter,system-ui,sans-serif;color:var(--marino);padding:9px 11px;border:1px solid #b9bfd3;border-radius:8px;background:#fff;width:100%;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--oro);box-shadow:0 0 0 3px #c7b04133}
+.check{display:flex;align-items:center;gap:9px;font-weight:400;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--marino)}
+.unidad{position:relative}.unidad input{padding-right:46px}.unidad span{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--suave);font-size:13px;pointer-events:none}
+.contador{font-weight:400;color:var(--suave);font-size:11px;justify-self:end;margin-top:-2px}
+.contador.cerca{color:var(--ambar)}
+
+.boton{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--marino);background:var(--marino);color:#fff;border-radius:99px;padding:8px 18px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,transform .1s}
+.boton:hover{background:var(--azul)}.boton:active{transform:scale(.97)}.boton:disabled{opacity:.45;cursor:default;transform:none}
+.claro{background:#fff;color:var(--marino)}.claro:hover{background:var(--fondo)}
+.peligro{border-color:var(--rojo);background:var(--rojo)}.peligro:hover{background:#86202f}
+.mini{flex:none;border:0;background:none;cursor:pointer;padding:6px 8px;border-radius:6px;color:var(--suave);font-size:13px}
+.mini:hover{background:var(--fondo);color:var(--marino)}.mini.rojo{color:var(--rojo)}.mini:disabled{opacity:.3;cursor:default;background:none}
+.fila-botones{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+
+/* Listas: arrastrar para ordenar */
+.elemento{border:1px solid var(--linea);border-radius:10px;margin-bottom:10px;background:#fff;transition:box-shadow .2s,opacity .2s}
+.elemento>header{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 6px 6px 4px;border-bottom:1px solid var(--linea);background:#fafbfd;border-radius:10px 10px 0 0;cursor:pointer}
+.elemento>header b{flex:1 1 140px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asa{flex:none;cursor:grab;color:#9aa1bb;padding:4px 6px;border:0;background:none;font-size:16px;line-height:1;letter-spacing:-2px}
+.asa:active{cursor:grabbing}
+.elemento.oculto>header b::after{content:" · oculto";color:var(--ambar);font-weight:400}
+.elemento>div{padding:14px}
+.plegado>div{display:none}.plegado>header{border-bottom:0;border-radius:10px}
+.elemento.arrastrando{opacity:.35}
+.elemento.encima{box-shadow:0 -3px 0 var(--oro)}
+.elemento.destacado{animation:destaca 1.8s ease}
+@keyframes destaca{0%,30%{box-shadow:0 0 0 3px var(--oro)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* Imágenes */
+.imagen{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:start;border-radius:10px;padding:4px;transition:background .15s}
+.imagen:focus{outline:0;background:var(--fondo)}
+.imagen.soltar{outline:2px dashed var(--oro);outline-offset:4px;background:#fbf6e6}
+.imagen img{width:190px;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--linea);background:var(--fondo);display:block}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.galeria figure{margin:0;border:1px solid var(--linea);border-radius:10px;overflow:hidden;background:#fff;transition:transform .15s,box-shadow .15s}
+.galeria figure:hover{transform:translateY(-2px);box-shadow:0 6px 18px #04134d1a}
+.galeria img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block;background:var(--fondo)}
+.galeria figcaption{padding:8px 10px;font-size:12px;color:var(--suave);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.galeria figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etiqueta{display:inline-block;flex:none;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--fondo);color:var(--suave)}
+.etiqueta.uso{background:#e8f2ea;color:var(--verde)}
+.zona-subir{display:grid;place-items:center;gap:6px;border:2px dashed #c3c8da;border-radius:12px;padding:26px;text-align:center;color:var(--suave);margin-bottom:16px;transition:border-color .15s,background .15s}
+.zona-subir.soltar{border-color:var(--oro);background:#fbf6e6}
+
+/* Resumen */
+.saludo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;margin-bottom:20px}
+.saludo h2{font-size:clamp(28px,3.4vw,38px)}.saludo p{margin:4px 0 0;color:var(--suave)}
+.progreso{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center}
+.anillo{position:relative;width:150px;height:150px}
+.anillo svg{width:150px;height:150px;transform:rotate(-90deg)}
+.anillo circle{fill:none;stroke-width:11}
+.anillo .base{stroke:#e8eaf1}.anillo .barra-anillo{stroke:var(--oro);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.anillo div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.anillo b{font:400 38px/1 var(--clasica)}.anillo small{color:var(--suave);font-size:12px}
+.tareas{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 18px}
+.tareas a{display:flex;gap:9px;align-items:flex-start;text-decoration:none;padding:5px 6px;border-radius:6px;font-size:14px}
+.tareas a:hover{background:var(--fondo)}
+.tareas a::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #c3c8da;margin-top:1px}
+.tareas .hecha a{color:var(--suave);text-decoration:line-through;text-decoration-color:#c3c8da}
+.tareas .hecha a::before{border-color:var(--verde);background:var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/12px no-repeat}
+.cifras{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.cifras a{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px 16px;text-decoration:none;transition:transform .15s,border-color .15s}
+.cifras a:hover{border-color:var(--marino);transform:translateY(-2px)}
+.cifras b{display:block;font:400 32px/1.1 var(--clasica)}.cifras span{color:var(--suave);font-size:13px}
+.consejo{display:flex;gap:16px;align-items:flex-start;background:linear-gradient(120deg,#04134d,#2d3c75);color:#fff;border:0}
+.consejo img{width:34px;flex:none;margin-top:4px}.consejo p{margin:4px 0 12px;color:#dfe3f3;font-size:15px;max-width:68ch}
+.consejo h2{color:var(--oro);font-size:20px}.consejo .mini{color:#c9cfea}.consejo .mini:hover{background:#ffffff1a;color:#fff}
+.avisos{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.avisos li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--fondo)}
+.avisos li::before{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;margin-top:1px}
+.avisos .error{background:#fbeef0}.avisos .error::before{content:"!";background:var(--rojo)}
+.avisos .aviso{background:#fbf6e6}.avisos .aviso::before{content:"!";background:var(--oro)}
+.avisos .ok{background:#e8f2ea}.avisos .ok::before{content:"✓";background:var(--verde)}
+.avisos .info::before{content:"i";background:var(--suave)}
+.avisos li span{flex:1}.avisos a{font-size:13px;white-space:nowrap}
+.copias{list-style:none;padding:0;margin:0}
+.copias li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linea)}
+.copias li b{font-weight:500}.copias li span{color:var(--suave);font-size:13px;margin-right:auto}
+.pasos-publicar{margin:0;padding-left:20px;color:var(--suave)}.pasos-publicar li{margin-bottom:6px}
+.selector{display:inline-flex;border:1px solid var(--linea);border-radius:99px;padding:2px;background:#fff;gap:2px}
+.selector button{border:0;background:none;border-radius:99px;padding:4px 12px;cursor:pointer;font-size:13px}
+.selector button[aria-pressed=true]{background:var(--marino);color:#fff}
+.ejemplo{margin:16px 0 0;padding:12px 14px;background:var(--fondo);border-radius:8px}
+.cargando{color:var(--suave)}
+
+/* Diálogos, buscador y avisos flotantes */
+dialog{border:0;border-radius:14px;padding:24px;width:min(440px,92vw);color:var(--marino);box-shadow:0 24px 70px #04134d47}
+dialog::backdrop{background:#04134d59;backdrop-filter:blur(2px)}
+dialog[open]{animation:sube .2s ease}
+@keyframes sube{from{opacity:0;transform:translateY(10px) scale(.98)}}
+dialog h2{font-size:24px;margin-bottom:8px}dialog p{color:var(--suave);margin:0 0 20px;white-space:pre-line}
+.buscador{padding:0;width:min(580px,94vw);margin-top:11vh}
+.buscador input{border:0!important;border-bottom:1px solid var(--linea)!important;border-radius:0!important;padding:18px 20px!important;font-size:17px!important;box-shadow:none!important}
+.buscador ul{list-style:none;margin:0;padding:6px;max-height:min(420px,60vh);overflow:auto}
+.buscador li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;cursor:pointer}
+.buscador li small{margin-left:auto;color:var(--suave);font-size:12px}
+.buscador li[aria-selected=true]{background:var(--fondo)}
+.buscador .vacio{color:var(--suave);cursor:default}
+.buscador footer{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--linea);font-size:12px;color:var(--suave)}
+.atajos{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:8px 0 20px;align-items:center;font-size:14px}
+#tostadas{position:fixed;right:18px;bottom:18px;display:grid;gap:10px;z-index:60;justify-items:end}
+.tostada{display:flex;gap:16px;align-items:center;background:var(--marino);color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 10px 30px #04134d40;animation:entra .3s cubic-bezier(.2,.8,.2,1);max-width:min(420px,90vw)}
+.tostada.error{background:var(--rojo)}.tostada.sale{animation:fuera .25s ease forwards}
+.tostada button{background:none;border:0;color:var(--oro);font-weight:600;cursor:pointer;padding:0;white-space:nowrap}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+@keyframes fuera{to{opacity:0;transform:translateX(30px)}}
+.confeti{position:fixed;top:-12px;width:9px;height:14px;z-index:70;pointer-events:none;animation:cae linear forwards}
+@keyframes cae{to{transform:translate(var(--x),105vh) rotate(var(--g))}}
+
+@media(max-width:900px){
+  body{grid-template-columns:1fr}
+  .lateral{position:static;height:auto;flex-direction:row;align-items:center;gap:8px;padding:10px 12px;overflow-x:auto}
+  .lateral .firma,.lateral nav,.lateral nav a,.buscar{flex:none}
+  .lateral .firma img{width:96px}.lateral .sub,.lateral .grupo,.lateral .pie,.lateral nav svg,.buscar span,.buscar kbd{display:none}
+  .buscar{width:auto;margin:0}
+  .lateral nav{display:flex;gap:4px}.lateral nav a{white-space:nowrap;padding:7px 10px}
+  .imagen{grid-template-columns:1fr}.progreso{grid-template-columns:1fr;justify-items:center}
+  .solo-ancho{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="lateral">
+  <a class="firma" href="#/resumen" aria-label="Resumen"><img src="/web/marca/firma.svg" alt="Javier Castilla"></a>
+  <p class="sub">Panel del portfolio</p>
+  <button class="buscar" id="abrir-buscador" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5"/></svg><span>Buscar o hacer…</span><kbd>Ctrl K</kbd></button>
+  <nav id="menu" aria-label="Secciones del panel"></nav>
+  <p class="pie">Solo funciona en este ordenador. Deja abierta la ventana negra mientras lo uses.<br><br><button type="button" id="ver-atajos">Atajos de teclado</button></p>
+</aside>
+<div class="principal">
+  <div class="barra" id="barra">
+    <h1 id="titulo">Resumen</h1>
+    <span id="estado" role="status">Cargando…</span>
+    <button class="icono" id="deshacer" disabled title="Deshacer (Ctrl + Z)" aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button class="icono" id="rehacer" disabled title="Rehacer (Ctrl + Y)" aria-label="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    <button class="icono solo-ancho" id="vivo" aria-pressed="true" title="Ver la web en directo al lado" aria-label="Vista en directo"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM12 4v16"/></svg></button>
+    <label class="interruptor" title="Guarda solo cuando dejas de escribir"><input type="checkbox" id="auto"> Guardar solo</label>
+    <a class="boton claro" href="/web/" target="_blank" rel="noopener">Ver la web</a>
+    <button class="boton" id="guardar" disabled title="Ctrl + S">Guardar cambios</button>
+  </div>
+  <div class="zona" id="zona">
+    <main class="contenido" id="vista"><p class="cargando">Cargando…</p></main>
+    <aside class="directo" id="directo" aria-label="Tu web en directo">
+      <header><b>En directo</b><span class="ayuda" style="margin:0">Se actualiza mientras escribes</span>
+        <div class="selector" id="disp-directo" role="group" aria-label="Tamaño"><button type="button" aria-pressed="true" data-d="ordenador">Ordenador</button><button type="button" aria-pressed="false" data-d="movil">Móvil</button></div>
+      </header>
+    </aside>
+  </div>
+</div>
+<dialog id="dialogo"><h2 id="d-titulo"></h2><p id="d-texto"></p><div class="fila-botones" style="justify-content:flex-end;margin:0"><button class="boton claro" value="no" id="d-no">Cancelar</button><button class="boton" id="d-si">Aceptar</button></div></dialog>
+<dialog id="buscador" class="buscador" aria-label="Buscar"><input id="b-texto" placeholder="Busca una sección, un trabajo, una pregunta o una acción…" autocomplete="off" aria-label="Buscar"><ul id="b-lista" role="listbox"></ul><footer><span><kbd>↑</kbd> <kbd>↓</kbd> moverse</span><span><kbd>Intro</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span></footer></dialog>
+<dialog id="d-atajos"><h2>Atajos de teclado</h2><div class="atajos">
+  <span><kbd>Ctrl</kbd> + <kbd>S</kbd></span><span>Guardar cambios</span>
+  <span><kbd>Ctrl</kbd> + <kbd>K</kbd></span><span>Buscar o hacer algo</span>
+  <span><kbd>Ctrl</kbd> + <kbd>Z</kbd></span><span>Deshacer (fuera de un campo de texto)</span>
+  <span><kbd>Ctrl</kbd> + <kbd>Y</kbd></span><span>Rehacer</span>
+  <span><kbd>Ctrl</kbd> + <kbd>V</kbd></span><span>Pegar una captura en la imagen seleccionada</span>
+  <span><kbd>?</kbd></span><span>Ver estos atajos</span>
+</div><div class="fila-botones" style="justify-content:flex-end;margin:0"><button class="boton" onclick="this.closest('dialog').close()">Entendido</button></div></dialog>
+<div id="tostadas" aria-live="polite"></div>
+<script>
+{
+// ================= Utilidades =================
+const $ = s => document.querySelector(s);
+function h(tag, attrs = {}, ...hijos) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of hijos.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(c));
+  return el;
+}
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const normal = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const euros = v => `${Math.round(v).toLocaleString('es-ES', { useGrouping: true })} €`;
+const kb = b => b > 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+const azar = l => l[Math.floor(Math.random() * l.length)];
+const escribiendo = () => document.activeElement?.matches('input:not([type=checkbox]),textarea,select');
+const ancho = () => matchMedia('(min-width: 1180px)').matches;
+async function api(ruta, datos, opciones = {}) {
+  let r;
+  try { r = await fetch(ruta, datos === undefined ? opciones : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos), ...opciones }); }
+  catch { throw new Error('El panel está cerrado. Ábrelo otra vez con «Panel del portfolio».'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Algo ha fallado.');
+  return d;
+}
+
+// ================= Avisos flotantes, diálogos y confeti =================
+function tostada(texto, { tipo = '', accion, alPulsar, duracion = 4000 } = {}) {
+  const t = h('div', { class: `tostada ${tipo}`, role: tipo === 'error' ? 'alert' : null }, h('span', {}, texto));
+  const quitar = () => { t.classList.add('sale'); setTimeout(() => t.remove(), 260); };
+  if (accion) t.append(h('button', { type: 'button', onclick: () => { alPulsar(); quitar(); } }, accion));
+  $('#tostadas').append(t);
+  setTimeout(quitar, duracion);
+  while ($('#tostadas').children.length > 3) $('#tostadas').firstElementChild.remove();
+}
+function preguntar(titulo, texto, { si = 'Aceptar', peligro = false } = {}) {
+  const d = $('#dialogo');
+  $('#d-titulo').textContent = titulo; $('#d-texto').textContent = texto;
+  $('#d-si').textContent = si; $('#d-si').className = 'boton' + (peligro ? ' peligro' : '');
+  d.showModal(); $('#d-no').focus();
+  return new Promise(ok => {
+    const fin = v => { d.close(); $('#d-si').onclick = $('#d-no').onclick = null; d.onclose = null; ok(v); };
+    $('#d-si').onclick = () => fin(true); $('#d-no').onclick = () => fin(false); d.onclose = () => ok(false);
+  });
+}
+function confeti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colores = ['#c7b041', '#dfcf7c', '#04134d', '#2d3c75', '#ffffff'];
+  for (let i = 0; i < 90; i++) {
+    const c = h('i', { class: 'confeti' });
+    const dur = 1.6 + Math.random() * 1.6;
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${azar(colores)};--x:${(Math.random() - .5) * 240}px;--g:${Math.random() * 900 - 450}deg;animation-duration:${dur}s;animation-delay:${Math.random() * .4}s;border-radius:${Math.random() > .5 ? '50%' : '2px'}`;
+    document.body.append(c); setTimeout(() => c.remove(), (dur + .5) * 1000);
+  }
+}
+
+// ================= Estado, historial y guardado =================
+let E = null, guardado = '', hist = [], pos = 0, tHist, tAuto, cambios = false, actual = 'resumen', imagenesCache = null, irElemento = null, ultimoError = '';
+const foto = () => JSON.stringify(E);
+const aPanel = d => ({ ...d, precios: { ...d.precios, extras: (d.precios.extras || []).map(x => ({ id: x.id, nombre: x.nombre, detalle: x.detalle || '', tipo: x.porcentaje != null ? 'porcentaje' : 'precio', valor: x.porcentaje ?? x.precio, semanas: x.semanas ?? 0 })) } });
+function estado(texto, clase = '') { $('#estado').textContent = texto; $('#estado').className = clase; }
+function pintarEstado() {
+  cambios = foto() !== guardado;
+  $('#guardar').disabled = !cambios;
+  if (cambios) estado(auto() ? 'Guardando en un momento…' : 'Cambios sin guardar', 'pendiente');
+  else if ($('#estado').classList.contains('pendiente')) estado('Todo guardado');
+}
+function botonesHistoria() { $('#deshacer').disabled = pos <= 0; $('#rehacer').disabled = pos >= hist.length - 1; }
+function iniciarHistoria() { guardado = foto(); hist = [guardado]; pos = 0; botonesHistoria(); pintarEstado(); }
+function volcar() {
+  clearTimeout(tHist);
+  const f = foto();
+  if (f !== hist[pos]) { hist = hist.slice(0, pos + 1); hist.push(f); if (hist.length > 150) hist.shift(); pos = hist.length - 1; botonesHistoria(); }
+}
+// marcar(): se llama tras cada cambio. Con «ya», el cambio entra en el historial al momento (quitar, mover…).
+function marcar(ya = false) {
+  pintarEstado();
+  clearTimeout(tHist); if (ya) volcar(); else tHist = setTimeout(volcar, 450);
+  previa.programar();
+  if (auto()) { clearTimeout(tAuto); tAuto = setTimeout(() => guardar({ auto: true }), 2200); }
+}
+function irHistoria(paso) {
+  volcar();
+  const n = pos + paso;
+  if (n < 0 || n >= hist.length) return;
+  pos = n; E = JSON.parse(hist[pos]);
+  botonesHistoria(); pintarEstado(); mostrar(actual, false); previa.programar(true);
+  tostada(paso < 0 ? 'Deshecho' : 'Rehecho', { duracion: 1600 });
+}
+const deshacer = () => irHistoria(-1), rehacer = () => irHistoria(1);
+$('#deshacer').onclick = deshacer; $('#rehacer').onclick = rehacer;
+
+const FRASES = ['Guardado. Tu web ya está al día.', '¡Hecho! Los cambios ya están en tu web.', 'Guardado. Buen trabajo.', 'Listo, ya se ve en tu web.', 'Guardado. Un paso más cerca de publicar.'];
+async function guardar({ auto: esAuto = false } = {}) {
+  clearTimeout(tAuto);
+  if (foto() === guardado) return true;
+  const enviado = foto();
+  $('#guardar').disabled = true; estado('Guardando…', 'pendiente');
+  try {
+    await api('/api/guardar', E);
+    guardado = enviado; ultimoError = '';
+    pintarEstado();
+    estado(`Guardado a las ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`);
+    if (!esAuto) tostada(azar(FRASES));
+    imagenesCache = null;
+    return true;
+  } catch (e) {
+    pintarEstado(); estado('No se ha guardado', 'error');
+    if (!esAuto || e.message !== ultimoError) tostada(`No se ha guardado: ${e.message}`, { tipo: 'error', duracion: 7000 });
+    ultimoError = e.message;
+    return false;
+  }
+}
+$('#guardar').onclick = () => guardar();
+const auto = () => $('#auto').checked;
+$('#auto').checked = localStorage.getItem('panel-auto') === '1';
+$('#auto').onchange = () => { localStorage.setItem('panel-auto', auto() ? '1' : '0'); tostada(auto() ? 'Guardado automático activado: se guarda solo cuando dejas de escribir.' : 'Guardado automático desactivado.'); if (auto() && cambios) marcar(); };
+addEventListener('beforeunload', e => { if (foto() !== guardado) e.preventDefault(); });
+
+// ================= Vista en directo =================
+const DISP = { ordenador: 1280, tableta: 768, movil: 390 };
+function crearPrevia(caja, { grande = false } = {}) {
+  const lienzo = h('div', { class: 'lienzo' + (grande ? ' grande' : '') });
+  const marcos = [h('iframe', { title: 'Tu web', tabindex: '-1' }), h('iframe', { title: 'Tu web', tabindex: '-1', class: 'atras' })];
+  const aviso = h('p', { class: 'aviso-previa', hidden: true });
+  lienzo.append(...marcos); caja.append(lienzo, aviso);
+  let disp = 'ordenador', ancla = null, pedido = 0, t, delante = 0;
+  const ajustar = () => {
+    const W = DISP[disp], w = lienzo.clientWidth, H = lienzo.clientHeight, s = Math.min(1, w / W);
+    for (const m of marcos) { m.style.width = W + 'px'; m.style.height = H / s + 'px'; m.style.transform = `scale(${s})`; m.style.left = Math.max(0, (w - W * s) / 2) + 'px'; }
+  };
+  new ResizeObserver(ajustar).observe(lienzo);
+  async function actualizar() {
+    if (!E || !lienzo.isConnected || !lienzo.offsetParent) return;
+    const n = ++pedido;
+    let y = 0; try { y = marcos[delante].contentWindow.scrollY; } catch {}
+    let r; try { r = await fetch('/api/previa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: foto() }); } catch { r = null; }
+    if (n !== pedido) return;
+    if (!r || !r.ok) { const d = r ? await r.json().catch(() => ({})) : {}; aviso.hidden = false; aviso.textContent = r ? `Para verlo falta algo: ${d.error}` : 'El panel está cerrado.'; return; }
+    aviso.hidden = true;
+    const html = await r.text(), atras = marcos[1 - delante];
+    atras.onload = () => {
+      if (n !== pedido) return;
+      const w = atras.contentWindow;
+      if (ancla) { w.document.getElementById(ancla)?.scrollIntoView(); ancla = null; } else w.scrollTo(0, y);
+      atras.classList.remove('atras'); marcos[delante].classList.add('atras'); delante = 1 - delante;
+    };
+    atras.srcdoc = html;
+  }
+  return {
+    programar(ya) { clearTimeout(t); t = setTimeout(actualizar, ya ? 0 : 350); },
+    irA(a) { const el = marcos[delante].contentDocument?.getElementById(a); if (el) el.scrollIntoView({ behavior: 'smooth' }); else { ancla = a; this.programar(true); } },
+    dispositivo(d) { disp = d; ajustar(); }
+  };
+}
+const previa = crearPrevia($('#directo'));
+$('#disp-directo').onclick = e => { const b = e.target.closest('button'); if (!b) return; previa.dispositivo(b.dataset.d); for (const x of $('#disp-directo').children) x.setAttribute('aria-pressed', String(x === b)); };
+const ANCLAS = { resumen: 'inicio', portada: 'inicio', trabajos: 'trabajos', servicios: 'servicios', precios: 'presupuesto', proceso: 'proceso', preguntas: 'dudas', contacto: 'contacto', seo: 'inicio' };
+const vivo = () => $('#vivo').getAttribute('aria-pressed') === 'true';
+$('#vivo').setAttribute('aria-pressed', String(localStorage.getItem('panel-vivo') !== '0'));
+$('#vivo').onclick = () => { $('#vivo').setAttribute('aria-pressed', String(!vivo())); localStorage.setItem('panel-vivo', vivo() ? '1' : '0'); colocarDirecto(true); };
+function colocarDirecto(cargar) {
+  const mostrarla = vivo() && ancho() && ANCLAS[actual] && actual !== 'resumen';
+  $('#zona').classList.toggle('con-directo', !!mostrarla);
+  if (mostrarla) { previa.irA(ANCLAS[actual]); if (cargar) previa.programar(true); }
+}
+addEventListener('resize', () => colocarDirecto(false));
+new ResizeObserver(() => document.documentElement.style.setProperty('--alto-barra', $('#barra').offsetHeight + 'px')).observe($('#barra'));
+
+// ================= Campos =================
+function campo(obj, clave, etiqueta, o = {}) {
+  const tipo = o.tipo || 'texto';
+  if (tipo === 'check') {
+    const i = h('input', { type: 'checkbox' }); i.checked = !!obj[clave];
+    i.onchange = () => { obj[clave] = i.checked; marcar(true); o.alCambiar?.(); };
+    return h('label', { class: 'check' + (o.entero ? ' entero' : '') }, i, etiqueta);
+  }
+  let control;
+  if (tipo === 'largo') control = h('textarea', { rows: o.filas || 3, maxlength: o.max });
+  else if (tipo === 'select') control = h('select', {}, o.opciones.map(([v, t]) => h('option', { value: v }, t)));
+  else control = h('input', { type: tipo === 'numero' ? 'number' : 'text', maxlength: tipo === 'numero' ? null : o.max, min: o.min, max: tipo === 'numero' ? o.maxNum : null, step: o.paso || (tipo === 'numero' ? 'any' : null), inputmode: o.modo, placeholder: o.ejemplo });
+  control.value = obj[clave] ?? '';
+  if (o.req) control.required = true;
+  const contador = o.max && tipo !== 'numero' && tipo !== 'select' ? h('span', { class: 'contador' }) : null;
+  const pintaContador = () => { if (contador) { contador.textContent = `${control.value.length} / ${o.max}`; contador.classList.toggle('cerca', control.value.length > o.max * .9); } };
+  control.addEventListener(tipo === 'select' ? 'change' : 'input', () => {
+    obj[clave] = tipo === 'numero' ? (control.value === '' ? '' : Number(control.value)) : control.value;
+    pintaContador(); marcar(tipo === 'select'); o.alCambiar?.(control.value);
+  });
+  pintaContador();
+  return h('label', { class: o.entero ? 'entero' : null }, etiqueta, o.ayuda ? h('small', {}, o.ayuda) : null,
+    o.unidad ? h('div', { class: 'unidad' }, control, h('span', {}, o.unidad)) : control, contador);
+}
+const tarjeta = (titulo, ayuda, ...hijos) => h('section', { class: 'tarjeta' }, titulo ? h('h2', {}, titulo) : null, ayuda ? h('p', { class: 'ayuda' }, ayuda) : null, ...hijos);
+const campos = (...hijos) => h('div', { class: 'campos' }, ...hijos);
+
+// Lista editable: arrastrar para ordenar (o flechas), duplicar y quitar con opción de deshacer.
+function listaEditable(arr, { clave, titulo, cuerpo, nuevo, anadir, plegar, clase }) {
+  const caja = h('div');
+  let origen = null;
+  const pintar = abrir => {
+    caja.replaceChildren(...arr.map((x, i) => {
+      const nombre = () => titulo(x) || 'Sin nombre';
+      const b = h('b', {}, nombre());
+      const asa = h('button', { type: 'button', class: 'asa', title: 'Arrastra para cambiar el orden', 'aria-label': 'Mover' }, '⋮⋮');
+      const cab = h('header', {}, asa, b,
+        h('button', { type: 'button', class: 'mini', title: 'Subir', 'aria-label': 'Subir', disabled: i === 0, onclick: e => { e.stopPropagation(); mover(i, i - 1); } }, '↑'),
+        h('button', { type: 'button', class: 'mini', title: 'Bajar', 'aria-label': 'Bajar', disabled: i === arr.length - 1, onclick: e => { e.stopPropagation(); mover(i, i + 1); } }, '↓'),
+        h('button', { type: 'button', class: 'mini', onclick: e => { e.stopPropagation(); const c = structuredClone(x); delete c.id; arr.splice(i + 1, 0, c); marcar(true); pintar(i + 1); tostada(`Has duplicado «${nombre()}»`); } }, 'Duplicar'),
+        h('button', { type: 'button', class: 'mini rojo', onclick: e => { e.stopPropagation(); const n = nombre(); arr.splice(i, 1); marcar(true); pintar(); tostada(`Has quitado «${n}»`, { accion: 'Deshacer', alPulsar: deshacer, duracion: 7000 }); } }, 'Quitar'));
+      const abierta = !plegar || i === abrir;
+      const el = h('div', { class: 'elemento' + (abierta ? '' : ' plegado') + (clase?.(x) ? ' ' + clase(x) : '') }, cab,
+        h('div', {}, cuerpo(x, () => { b.textContent = nombre(); el.classList.toggle('oculto', !!clase?.(x)); })));
+      if (plegar) cab.onclick = e => { if (!e.target.closest('button')) el.classList.toggle('plegado'); };
+      // Arrastrar y soltar
+      asa.onpointerdown = () => { el.draggable = true; };
+      el.ondragstart = e => { origen = i; el.classList.add('arrastrando'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); };
+      el.ondragend = () => { el.draggable = false; el.classList.remove('arrastrando'); caja.querySelectorAll('.encima').forEach(x => x.classList.remove('encima')); };
+      el.ondragover = e => { if (origen == null) return; e.preventDefault(); caja.querySelectorAll('.encima').forEach(x => x.classList.remove('encima')); el.classList.add('encima'); };
+      el.ondrop = e => { e.preventDefault(); if (origen != null && origen !== i) mover(origen, i); origen = null; };
+      return el;
+    }));
+  };
+  function mover(de, a) {
+    if (a < 0 || a >= arr.length) return;
+    const [x] = arr.splice(de, 1); arr.splice(a, 0, x);
+    marcar(true); pintar(); caja.children[a]?.classList.add('destacado');
+  }
+  let abrir;
+  if (irElemento && irElemento.clave === clave) { abrir = irElemento.i; irElemento = null; }
+  pintar(abrir);
+  if (abrir != null) requestAnimationFrame(() => { const el = caja.children[abrir]; if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('destacado'); el.querySelector('input,textarea')?.focus({ preventScroll: true }); } });
+  return h('div', {}, caja, h('button', { type: 'button', class: 'boton claro', onclick: () => {
+    arr.push(nuevo()); marcar(true); pintar(arr.length - 1);
+    const el = caja.lastElementChild; el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.classList.add('destacado'); el?.querySelector('input,textarea')?.focus({ preventScroll: true });
+  } }, `+ ${anadir}`));
+}
+
+// ================= Imágenes: subir, arrastrar o pegar =================
+async function subirImagen(archivo) {
+  if (!/^image\/(jpeg|png|webp)$/.test(archivo?.type)) throw new Error('Elige una imagen JPG, PNG o WebP.');
+  const bmp = await createImageBitmap(archivo), k = Math.min(1, 1600 / bmp.width);
+  const c = h('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  let blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.82));
+  if (!blob || blob.type !== 'image/webp') blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  const d = await api(`/api/imagen?nombre=${encodeURIComponent(archivo.name || 'captura')}`, undefined, { method: 'POST', headers: { 'content-type': blob.type }, body: blob });
+  // Versión pequeña (640 px) para que en el móvil la web cargue antes.
+  if (blob.type === 'image/webp' && c.width > 700) {
+    const p = h('canvas', { width: 640, height: Math.round(c.height * 640 / c.width) });
+    p.getContext('2d').drawImage(bmp, 0, 0, p.width, p.height);
+    const peq = await new Promise(r => p.toBlob(r, 'image/webp', 0.8));
+    if (peq?.type === 'image/webp') await api(`/api/imagen?pequena=${encodeURIComponent(d.ruta)}`, undefined, { method: 'POST', headers: { 'content-type': 'image/webp' }, body: peq }).catch(() => {});
+  }
+  imagenesCache = null;
+  tostada(`Imagen subida y reducida: ${kb(archivo.size)} → ${kb(d.tamano)}`);
+  return d;
+}
+const elegirArchivo = () => new Promise(ok => { const i = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' }); i.onchange = () => ok(i.files[0]); i.click(); });
+async function listaImagenes() { if (!imagenesCache) imagenesCache = (await api('/api/imagenes')).imagenes; return imagenesCache; }
+// Hace que una zona acepte imágenes soltadas encima o pegadas con Ctrl+V.
+function aceptaImagenes(zona, alRecibir) {
+  zona.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); zona.classList.add('soltar'); } });
+  zona.addEventListener('dragleave', () => zona.classList.remove('soltar'));
+  zona.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); zona.classList.remove('soltar'); alRecibir(e.dataTransfer.files[0]); });
+  zona.addEventListener('paste', e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); alRecibir(f); } });
+}
+function campoImagen(obj, clave) {
+  const vista = h('img', { src: obj[clave] ? `/web/${obj[clave]}` : '', alt: '' });
+  const sel = h('select', { 'aria-label': 'Elegir una imagen que ya tengo' }, h('option', { value: '' }, 'O elige una que ya tengo…'));
+  listaImagenes().then(l => sel.append(...l.map(f => h('option', { value: f.ruta }, `${f.ruta.split('/').pop()} (${kb(f.tamano)})`))));
+  const nota = h('small', {}, obj[clave] || 'Sin imagen');
+  const poner = ruta => { obj[clave] = ruta; vista.src = `/web/${ruta}`; nota.textContent = ruta; marcar(true); };
+  sel.onchange = () => { if (sel.value) poner(sel.value); sel.value = ''; };
+  const boton = h('button', { type: 'button', class: 'boton claro' }, 'Subir imagen');
+  const recibir = async f => {
+    if (!f) return;
+    boton.disabled = true; boton.textContent = 'Subiendo…';
+    try { poner((await subirImagen(f)).ruta); } catch (e) { tostada(e.message, { tipo: 'error' }); }
+    boton.disabled = false; boton.textContent = 'Subir imagen';
+  };
+  boton.onclick = async () => recibir(await elegirArchivo());
+  const zona = h('div', { class: 'imagen', tabindex: '0', title: 'Puedes arrastrar una imagen aquí o pegarla con Ctrl + V' }, vista,
+    h('div', { style: 'display:grid;gap:8px' }, h('label', {}, 'Imagen', h('small', {}, 'Arrastra una captura aquí, pégala con Ctrl + V o súbela. Se reduce sola.')), h('div', { class: 'fila-botones', style: 'margin:0' }, boton), sel, nota));
+  aceptaImagenes(zona, recibir);
+  return zona;
+}
+
+// ================= Secciones =================
+const CONSEJOS = [
+  'Pide a cada cliente contento una frase sobre su web. Una opinión real convence más que cualquier diseño.',
+  'Enseña tus demos en persona desde el móvil: que el dueño del negocio toque y pruebe la web vale más que diez correos.',
+  'Antes de visitar un negocio, mira su ficha de Google Maps. Si no tiene web o la tiene antigua, ya tienes de qué hablar.',
+  'Un precio claro quita miedo. Por eso tu calculadora es una de las mejores armas de tu web.',
+  'Responde a los mensajes el mismo día. La rapidez es lo que más recuerdan los clientes pequeños.',
+  'Cada web que termines, pide permiso para enseñarla aquí. Tres trabajos reales valen más que diez demos.',
+  'Haz capturas de tus trabajos en móvil: la mayoría de tus futuros clientes verán tu web desde el teléfono.',
+  'Escribe como hablas. «Te hago una web para que te llamen más» se entiende mejor que «soluciones digitales integrales».',
+  'Repasa tu web una vez al mes: precios, trabajos y datos. Una web cuidada dice que tú también cuidas los detalles.',
+  'Cuando publiques, comparte el enlace en tus estados de WhatsApp. Tus conocidos son tus primeros recomendadores.',
+  'Los negocios de Granada con muchas reseñas y sin web son clientes ideales: ya tienen clientes, les falta escaparate.',
+  'Guarda una lista de ideas que te pidan los clientes. Lo que se repite, conviértelo en una opción de tu calculadora.'
+];
+const TAREAS = [
+  ['Pon tu correo', () => !!E.contacto.email, 'contacto'],
+  ['Pon tu teléfono', () => !!E.contacto.telefono, 'contacto'],
+  ['Completa titular, NIF y domicilio', () => !!(E.contacto.titular && E.contacto.nif && E.contacto.direccion), 'contacto'],
+  ['Ten al menos 3 trabajos visibles', () => E.contenido.trabajos.lista.filter(x => !x.oculto).length >= 3, 'trabajos'],
+  ['Explica para qué negocios haces webs (3 o más)', () => (E.contenido.servicios?.lista.length || 0) >= 3, 'servicios'],
+  ['Escribe un «Sobre mí» de 150 letras o más', () => E.contenido.sobreMi.texto.length >= 150, 'preguntas'],
+  ['Ten 4 preguntas frecuentes o más', () => E.contenido.preguntas.length >= 4, 'preguntas'],
+  ['Deja 4 opciones o más en la calculadora', () => E.precios.extras.length >= 4, 'precios'],
+  ['Escribe una descripción para Google de 70 letras o más', () => (E.contenido.seo.descripcion || '').length >= 70, 'seo'],
+  ['Pon tu dominio', () => !!E.contenido.seo.dominio, 'seo']
+];
+function contar(el, hasta, formato = String) {
+  const t0 = performance.now(), dur = 700;
+  const paso = t => { const k = Math.min(1, (t - t0) / dur), v = hasta * (1 - Math.pow(1 - k, 3)); el.textContent = formato(k < 1 ? Math.round(v) : hasta); if (k < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+
+const VISTAS = {
+  async resumen(v) {
+    const c = E.contenido, hora = new Date().getHours();
+    const saludo = hora < 6 ? 'Buenas noches' : hora < 13 ? 'Buenos días' : hora < 21 ? 'Buenas tardes' : 'Buenas noches';
+    const fecha = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    v.append(h('div', { class: 'saludo' }, h('div', {}, h('h2', {}, `${saludo}, Javi`), h('p', {}, `${fecha[0].toUpperCase()}${fecha.slice(1)}. ¿Qué cambiamos hoy en tu web?`)),
+      h('button', { class: 'boton claro', onclick: abrirBuscador }, 'Buscar o hacer algo', h('kbd', {}, 'Ctrl K'))));
+    const hechas = TAREAS.map(([t, f, ir]) => [t, !!f(), ir]), n = hechas.filter(x => x[1]).length, pct = Math.round(n / TAREAS.length * 100);
+    const R = 52, L = 2 * Math.PI * R;
+    const anillo = h('div', { class: 'anillo', html: `<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="base" cx="60" cy="60" r="${R}"/><circle class="barra-anillo" cx="60" cy="60" r="${R}" stroke-dasharray="${L}" stroke-dashoffset="${L}"/></svg>` }, h('div', {}, h('b', {}, '0 %'), h('small', {}, 'completada')));
+    v.append(tarjeta(null, null, h('div', { class: 'progreso' }, anillo, h('div', {},
+      h('h2', { style: 'font-size:23px' }, pct === 100 ? '¡Tu web está completa!' : 'Tu web, paso a paso'),
+      h('p', { class: 'ayuda' }, pct === 100 ? 'Todo listo. Ya puedes prepararla para publicar.' : `Te ${TAREAS.length - n === 1 ? 'falta 1 cosa' : `faltan ${TAREAS.length - n} cosas`} para tenerla al 100 %. Pulsa una para ir.`),
+      h('ul', { class: 'tareas' }, hechas.map(([t, ok, ir]) => h('li', { class: ok ? 'hecha' : '' }, h('a', { href: `#/${ir}` }, t))))))));
+    requestAnimationFrame(() => requestAnimationFrame(() => { anillo.querySelector('.barra-anillo').style.strokeDashoffset = L * (1 - pct / 100); contar(anillo.querySelector('b'), pct, x => `${x} %`); }));
+    if (pct === 100 && !localStorage.getItem('panel-100')) { localStorage.setItem('panel-100', '1'); setTimeout(confeti, 600); }
+    const cifra = (num, t, ir, formato) => { const b = h('b', {}, '0'); contar(b, num, formato); return h('a', { href: `#/${ir}` }, b, h('span', {}, t)); };
+    v.append(h('div', { class: 'cifras' },
+      cifra(c.trabajos.lista.filter(x => !x.oculto).length, 'trabajos visibles', 'trabajos'),
+      cifra(c.preguntas.length, 'preguntas frecuentes', 'preguntas'),
+      cifra(E.precios.extras.length, 'opciones en la calculadora', 'precios'),
+      cifra(E.precios.base, 'precio de la web básica', 'precios', euros)));
+    let i = Math.floor(Math.random() * CONSEJOS.length);
+    const texto = h('p', {}, CONSEJOS[i]);
+    v.append(h('section', { class: 'tarjeta consejo' }, h('img', { src: '/web/marca/flor.svg', alt: '' }), h('div', {}, h('h2', {}, 'Consejo para conseguir clientes'), texto,
+      h('button', { class: 'mini', onclick: () => { i = (i + 1) % CONSEJOS.length; texto.animate([{ opacity: 0 }, { opacity: 1 }], 300); texto.textContent = CONSEJOS[i]; } }, 'Otro consejo →'))));
+    const lista = h('ul', { class: 'avisos' });
+    v.append(tarjeta('Antes de publicar', 'Se comprueba lo que está guardado.', lista, h('div', { class: 'fila-botones' }, h('a', { class: 'boton', href: '#/publicar' }, 'Comprobar y publicar'), h('a', { class: 'boton claro', href: '#/vista' }, 'Vista previa'))));
+    pintarAvisos(lista, true);
+  },
+
+  portada(v) {
+    const p = E.contenido.portada, pie = E.contenido.pie;
+    v.append(h('p', { class: 'intro' }, 'Lo primero que se ve al entrar en tu web. Mira el resultado al lado mientras escribes.'));
+    v.append(tarjeta('Portada', null, campos(
+      campo(p, 'antetitulo', 'Texto pequeño sobre el titular', { max: 70, entero: true, ayuda: 'Va dentro del titular principal: es lo primero que lee Google. Di qué haces y dónde, por ejemplo «Diseño de páginas web en Granada».' }),
+      campo(p, 'titulo', 'Titular', { max: 80, req: true, entero: true }),
+      campo(p, 'texto', 'Texto bajo el titular', { tipo: 'largo', max: 300, entero: true }),
+      campo(p, 'boton', 'Texto del botón', { max: 40, req: true, ayuda: 'Lleva al formulario de contacto' }),
+      campo(p, 'enlace', 'Texto del enlace', { max: 40, ayuda: 'Lleva a los trabajos. Vacío: no se muestra' }))));
+    v.append(tarjeta('Pie de página', null, campos(campo(pie, 'frase', 'Frase del pie', { max: 100, entero: true }))));
+  },
+
+  trabajos(v) {
+    const t = E.contenido.trabajos;
+    v.append(h('p', { class: 'intro' }, 'Tus trabajos y demostraciones. Arrastra desde ⋮⋮ para cambiar el orden. Pulsa en un trabajo para abrirlo.'));
+    v.append(tarjeta('Cabecera de la sección', null, campos(
+      campo(t, 'titulo', 'Título', { max: 60 }), campo(t, 'intro', 'Texto de presentación', { tipo: 'largo', max: 400, entero: true }))));
+    v.append(tarjeta('Trabajos', null, listaEditable(t.lista, {
+      clave: 'trabajos', titulo: x => x.nombre, clase: x => x.oculto ? 'oculto' : '', plegar: true, anadir: 'Añadir trabajo',
+      nuevo: () => ({ nombre: 'Trabajo nuevo', descripcion: '', imagen: '', alt: '', enlace: '', textoEnlace: 'Ver web', oculto: true }),
+      cuerpo: (x, actualizar) => h('div', { style: 'display:grid;gap:16px' },
+        campoImagen(x, 'imagen'),
+        campos(
+          campo(x, 'nombre', 'Nombre', { max: 80, req: true, alCambiar: actualizar }),
+          campo(x, 'estado', 'Etiqueta', { tipo: 'select', opciones: [...new Set(['', 'Proyecto real', 'En desarrollo', 'Publicada', 'Demostración', x.estado || ''])].map(t => [t, t || 'Sin etiqueta']) }),
+          campo(x, 'textoEnlace', 'Texto del enlace', { max: 30, ayuda: 'Por ejemplo «Ver demo» o «Ver web»' }),
+          campo(x, 'descripcion', 'Descripción', { tipo: 'largo', filas: 2, max: 300, entero: true }),
+          campo(x, 'enlace', 'Adónde lleva', { max: 300, entero: true, ejemplo: 'https://… o demos/casa-rural/index.html', ayuda: 'La dirección de la web, o una página dentro de tu portfolio. Vacío: abre la imagen.' }),
+          campo(x, 'alt', 'Descripción de la imagen', { max: 150, entero: true, ayuda: `Para quien no ve la imagen. Vacío: «Portada de ${x.nombre}»` }),
+          campo(x, 'oculto', 'Ocultar este trabajo en la web', { tipo: 'check', entero: true, alCambiar: actualizar })))
+    })));
+  },
+
+  servicios(v) {
+    E.contenido.servicios ??= { titulo: 'Webs para negocios de Granada', intro: '', lista: [] };
+    const s = E.contenido.servicios;
+    v.append(h('p', { class: 'intro' }, 'Para qué tipos de negocio haces webs. Ayuda mucho a Google: cada tipo es una búsqueda en la que puedes salir («web para restaurante en Granada»…). Si quitas todos, la sección desaparece.'));
+    v.append(tarjeta('Cabecera de la sección', null, campos(
+      campo(s, 'titulo', 'Título', { max: 80, entero: true, ayuda: 'Mejor si dice «Granada»' }),
+      campo(s, 'intro', 'Texto de presentación', { tipo: 'largo', max: 400, entero: true }))));
+    v.append(tarjeta('Tipos de negocio', 'Se ven mejor 3 o 6. Escribe como hablarías con el dueño del negocio.', listaEditable(s.lista, {
+      clave: 'servicios', titulo: x => x.titulo, anadir: 'Añadir tipo de negocio', nuevo: () => ({ titulo: '', texto: '' }),
+      cuerpo: (x, act) => campos(campo(x, 'titulo', 'Tipo de negocio', { max: 60, req: true, entero: true, alCambiar: act, ejemplo: 'Peluquerías y centros de estética' }), campo(x, 'texto', 'Qué le ofreces', { tipo: 'largo', filas: 3, max: 400, entero: true }))
+    })));
+  },
+
+  precios(v) {
+    const p = E.precios, pr = E.contenido.presupuesto;
+    v.append(h('p', { class: 'intro' }, 'Los precios de la calculadora de presupuesto. Todos en euros y sin IVA. Pruébala en la vista de al lado.'));
+    v.append(tarjeta('Sección de la calculadora', null, campos(
+      campo(pr, 'mostrar', 'Mostrar la calculadora en la web', { tipo: 'check', entero: true }),
+      campo(pr, 'titulo', 'Título', { max: 60 }), campo(pr, 'intro', 'Texto de presentación', { tipo: 'largo', max: 400, entero: true }))));
+    const margen = { min: Math.round(p.margen[0] * 100), max: Math.round(p.margen[1] * 100) };
+    const ej = h('p', { class: 'ejemplo' });
+    const pintaEj = () => {
+      p.margen = [margen.min / 100, margen.max / 100];
+      const r = x => Math.round(x / 10) * 10;
+      ej.textContent = [p.base, ...p.margen].every(Number.isFinite) ? `Así sale la opción más sencilla: una web de ${p.paginasIncluidas} páginas por ${euros(r(p.base * p.margen[0]))} – ${euros(r(p.base * p.margen[1]))}.` : 'Completa los precios para ver un ejemplo.';
+    };
+    const n = (clave, et, o = {}) => campo(p, clave, et, { tipo: 'numero', req: true, min: 0, alCambiar: pintaEj, ...o });
+    v.append(tarjeta('Precio base y plazos', 'El plazo se calcula sumando las semanas de cada cosa.', campos(
+      n('base', 'Web básica', { unidad: '€' }), n('paginasIncluidas', 'Páginas que incluye', { paso: 1, min: 1 }),
+      n('paginaExtra', 'Cada página más', { unidad: '€' }), n('maxPaginas', 'Máximo de páginas', { paso: 1, min: 1 }),
+      n('semanasBase', 'Plazo de la web básica', { unidad: 'sem.', paso: 0.05 }), n('semanasPorPagina', 'Plazo por página más', { unidad: 'sem.', paso: 0.05 }),
+      campo(margen, 'min', 'Horquilla: desde el', { tipo: 'numero', unidad: '%', min: 50, maxNum: 100, paso: 1, req: true, alCambiar: pintaEj }),
+      campo(margen, 'max', 'Horquilla: hasta el', { tipo: 'numero', unidad: '%', min: 100, maxNum: 200, paso: 1, req: true, alCambiar: pintaEj }),
+      n('mantenimiento', 'Mantenimiento al mes', { unidad: '€', ayuda: 'Opcional para el cliente' })), ej));
+    pintaEj();
+    v.append(tarjeta('Opciones que se pueden marcar', 'Salen en la web en este orden. Arrastra desde ⋮⋮ para cambiarlo.', listaEditable(p.extras, {
+      clave: 'precios', titulo: x => x.nombre, anadir: 'Añadir opción',
+      nuevo: () => ({ nombre: '', detalle: '', tipo: 'precio', valor: 0, semanas: 0 }),
+      cuerpo: (x, actualizar) => {
+        const valor = campo(x, 'valor', 'Precio', { tipo: 'numero', req: true, min: 0, unidad: '€' });
+        const pon = t => { valor.querySelector('.unidad span').textContent = t === 'porcentaje' ? '%' : '€'; valor.firstChild.textContent = t === 'porcentaje' ? 'Porcentaje' : 'Precio'; };
+        const tipo = campo(x, 'tipo', 'Cómo se cobra', { tipo: 'select', opciones: [['precio', 'En euros'], ['porcentaje', '% del total']], alCambiar: pon });
+        pon(x.tipo);
+        return campos(campo(x, 'nombre', 'Nombre', { max: 60, req: true, alCambiar: actualizar }), campo(x, 'detalle', 'Explicación', { max: 90 }),
+          tipo, valor, campo(x, 'semanas', 'Plazo', { tipo: 'numero', req: true, min: 0, paso: 0.05, unidad: 'sem.' }));
+      }
+    })));
+  },
+
+  proceso(v) {
+    const p = E.contenido.proceso;
+    v.append(h('p', { class: 'intro' }, 'Los pasos de cómo trabajas. Si quitas todos, la sección desaparece de la web.'));
+    v.append(tarjeta('Sección', null, campos(campo(p, 'titulo', 'Título', { max: 80, entero: true }))));
+    v.append(tarjeta('Pasos', 'Hasta 8. Se ven mejor 3 o 4.', listaEditable(p.pasos, {
+      clave: 'proceso', titulo: x => x.titulo, anadir: 'Añadir paso', nuevo: () => ({ titulo: '', texto: '' }),
+      cuerpo: (x, act) => campos(campo(x, 'titulo', 'Título', { max: 40, req: true, alCambiar: act }), campo(x, 'texto', 'Texto', { tipo: 'largo', filas: 2, max: 300, entero: true }))
+    })));
+  },
+
+  preguntas(v) {
+    const yo = E.contenido.sobreMi;
+    v.append(tarjeta('Sobre mí', 'Para separar párrafos, deja una línea en blanco.', campos(
+      campo(yo, 'titulo', 'Título', { max: 80, entero: true }), campo(yo, 'texto', 'Texto', { tipo: 'largo', filas: 5, max: 1500, entero: true }))));
+    v.append(tarjeta('Preguntas frecuentes', 'La primera sale abierta. Para poner un enlace escribe [texto](#presupuesto) o [texto](https://…).', listaEditable(E.contenido.preguntas, {
+      clave: 'preguntas', titulo: x => x.pregunta, anadir: 'Añadir pregunta', nuevo: () => ({ pregunta: '', respuesta: '' }),
+      cuerpo: (x, act) => campos(campo(x, 'pregunta', 'Pregunta', { max: 150, req: true, entero: true, alCambiar: act }), campo(x, 'respuesta', 'Respuesta', { tipo: 'largo', filas: 3, max: 800, entero: true }))
+    })));
+  },
+
+  contacto(v) {
+    const c = E.contenido.contacto, d = E.contacto;
+    v.append(tarjeta('Sección de contacto', null, campos(campo(c, 'titulo', 'Título', { max: 80 }), campo(c, 'texto', 'Texto', { max: 300 }))));
+    v.append(tarjeta('Tus datos', 'El correo y el teléfono salen en la zona de contacto. Todos salen en la página de aviso legal. Si dejas uno vacío, no se muestra.', campos(
+      campo(d, 'email', 'Correo', { max: 200, modo: 'email', ayuda: 'Aquí llegan los mensajes del formulario' }),
+      campo(d, 'telefono', 'Teléfono', { max: 40, modo: 'tel' }),
+      campo(d, 'titular', 'Titular', { max: 200, ayuda: 'Nombre y apellidos completos, o razón social', entero: true }),
+      campo(d, 'nif', 'NIF', { max: 20 }),
+      campo(d, 'direccion', 'Domicilio profesional', { max: 300, entero: true }))));
+  },
+
+  seo(v) {
+    const s = E.contenido.seo;
+    v.append(h('p', { class: 'intro' }, 'Cómo aparece tu web en Google y al compartirla por WhatsApp o redes.'));
+    const muestra = h('div', { style: 'border:1px solid var(--linea);border-radius:10px;padding:14px 16px;margin-top:16px;max-width:620px' });
+    const pinta = () => muestra.replaceChildren(
+      h('div', { style: 'font-size:13px;color:#4d5156' }, s.dominio || 'tudominio.es'),
+      h('div', { style: 'font-size:19px;color:#1a0dab;margin:2px 0' }, s.titulo || 'Título'),
+      h('div', { style: 'font-size:14px;color:#4d5156' }, s.descripcion || 'Descripción'));
+    v.append(tarjeta('Así te verán en Google', null, campos(
+      campo(s, 'titulo', 'Título de la página', { max: 80, req: true, entero: true, ayuda: 'Mejor menos de 60 letras', alCambiar: pinta }),
+      campo(s, 'descripcion', 'Descripción', { tipo: 'largo', filas: 2, max: 200, entero: true, ayuda: 'Mejor entre 120 y 160 letras', alCambiar: pinta })), muestra));
+    pinta();
+    v.append(tarjeta('Al compartir', 'Se usa la imagen con tu logo (img/compartir.jpg).', h('img', { src: '/web/img/compartir.jpg', alt: '', style: 'width:min(100%,360px);border-radius:8px;border:1px solid var(--linea);display:block;margin-bottom:16px' }), campos(
+      campo(s, 'compartir', 'Texto al compartir', { tipo: 'largo', filas: 2, max: 200, entero: true }),
+      campo(s, 'dominio', 'Tu dominio', { max: 100, entero: true, ejemplo: 'https://javiercastilla.es', ayuda: 'Cuando lo tengas. Así la imagen sale al compartir el enlace.' }))));
+  },
+
+  async imagenes(v) {
+    v.append(h('p', { class: 'intro' }, 'Todas las imágenes de tu web. Las que subes desde el panel se pueden borrar si ya no las usas.'));
+    const g = h('div', { class: 'galeria' }, h('p', { class: 'cargando' }, 'Cargando…'));
+    const recibir = async f => { if (!f) return; try { await subirImagen(f); await pinta(); } catch (e) { tostada(e.message, { tipo: 'error' }); } };
+    const zona = h('div', { class: 'zona-subir', tabindex: '0' }, h('b', {}, 'Arrastra aquí una imagen, o pégala con Ctrl + V'), h('span', {}, 'Se reduce sola para que tu web no vaya lenta.'),
+      h('div', { class: 'fila-botones', style: 'margin-top:6px' }, h('button', { class: 'boton', onclick: async () => recibir(await elegirArchivo()) }, 'Elegir imagen'), h('button', { class: 'boton claro', onclick: () => api('/api/abrir', { cual: 'web' }) }, 'Abrir la carpeta de la web')));
+    aceptaImagenes(zona, recibir);
+    v.append(tarjeta(null, null, zona, g));
+    const pinta = async () => {
+      const usadas = new Set(E.contenido.trabajos.lista.map(x => x.imagen));
+      const l = await listaImagenes();
+      g.replaceChildren(...l.map(f => h('figure', {}, h('img', { src: `/web/${f.ruta}`, alt: '', loading: 'lazy' }),
+        h('figcaption', {}, h('span', { title: f.ruta }, `${f.ruta.split('/').pop()} · ${kb(f.tamano)}`),
+          usadas.has(f.ruta) ? h('span', { class: 'etiqueta uso' }, 'En uso')
+            : f.ruta.startsWith('img/subidas/') ? h('button', { class: 'mini rojo', onclick: async () => {
+              if (!(await preguntar('¿Borrar esta imagen?', `${f.ruta.split('/').pop()}\n\nNo se puede deshacer.`, { si: 'Borrar', peligro: true }))) return;
+              try { imagenesCache = (await api('/api/borrar-imagen', { ruta: f.ruta })).imagenes; pinta(); tostada('Imagen borrada'); } catch (e) { tostada(e.message, { tipo: 'error' }); }
+            } }, 'Borrar') : h('span', { class: 'etiqueta' }, 'De la web')))));
+    };
+    await pinta();
+  },
+
+  vista(v) {
+    const caja = h('div');
+    const sel = h('div', { class: 'selector', role: 'group', 'aria-label': 'Tamaño' }, [['ordenador', 'Ordenador'], ['tableta', 'Tableta'], ['movil', 'Móvil']].map(([d, t], i) => h('button', { type: 'button', 'aria-pressed': String(i === 0), onclick: e => {
+      p.dispositivo(d); sel.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.target)));
+    } }, t)));
+    v.append(h('div', { class: 'fila-botones', style: 'margin:0 0 14px' }, sel, h('span', { class: 'ayuda', style: 'margin:0' }, 'Incluye lo que aún no has guardado. Puedes navegar por ella.')));
+    v.append(caja);
+    const p = crearPrevia(caja, { grande: true });
+    requestAnimationFrame(() => p.programar(true));
+  },
+
+  async publicar(v) {
+    const lista = h('ul', { class: 'avisos' });
+    v.append(tarjeta('1. Comprobar la web', 'Revisa que no falte nada antes de publicar. Se comprueba lo que está guardado.', lista,
+      h('div', { class: 'fila-botones' }, h('button', { class: 'boton claro', onclick: () => pintarAvisos(lista) }, 'Comprobar otra vez'))));
+    pintarAvisos(lista);
+    const res = h('div');
+    const crear = h('button', { class: 'boton', onclick: async () => {
+      if (cambios && !(await guardar())) return;
+      crear.disabled = true; crear.textContent = 'Preparando…';
+      try {
+        const d = await api('/api/paquete', {});
+        res.replaceChildren(h('ul', { class: 'avisos', style: 'margin-top:14px' }, h('li', { class: 'ok' }, h('span', {}, `Listo: ${d.nombre}, con ${d.archivos} archivos (${kb(d.tamano)}).`),
+          h('button', { class: 'mini', onclick: () => api('/api/abrir', { cual: 'publicar' }) }, 'Abrir carpeta'))));
+        confeti(); tostada('¡Paquete listo para publicar!');
+      } catch (e) { tostada(e.message, { tipo: 'error' }); }
+      crear.disabled = false; crear.textContent = 'Crear paquete para publicar';
+    } }, 'Crear paquete para publicar');
+    v.append(tarjeta('2. Preparar el paquete', 'Crea un archivo ZIP con tu web, listo para subirlo a tu alojamiento. El panel no va dentro.',
+      h('ol', { class: 'pasos-publicar' }, h('li', {}, 'Pulsa «Crear paquete para publicar».'), h('li', {}, 'En tu alojamiento, sube el ZIP y descomprímelo, o arrastra su contenido.'), h('li', {}, 'Abre tu dominio y comprueba que todo se ve bien.')),
+      h('div', { class: 'fila-botones' }, crear, h('button', { class: 'boton claro', onclick: () => api('/api/abrir', { cual: 'publicar' }) }, 'Abrir carpeta de paquetes')), res));
+  },
+
+  async copias(v) {
+    v.append(h('p', { class: 'intro' }, 'Al guardar se hace una copia de cómo estaba todo antes (como mucho una cada 5 minutos). Se quedan las 40 últimas.'));
+    const lista = h('ul', { class: 'copias' }, h('li', { class: 'cargando' }, 'Cargando…'));
+    const pinta = async () => {
+      const { copias } = await api('/api/copias');
+      if (!copias.length) return lista.replaceChildren(h('li', {}, h('span', {}, 'Todavía no hay copias. Se hará una la primera vez que guardes.')));
+      lista.replaceChildren(...copias.map(c => h('li', {},
+        h('b', {}, new Date(c.fecha).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })), h('span', {}, c.motivo),
+        h('button', { class: 'boton claro', onclick: async () => {
+          const ok = await preguntar('¿Volver a esta copia?', `Tu web volverá a como estaba el ${new Date(c.fecha).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}.${cambios ? '\nPerderás los cambios que no has guardado.' : ''}\n\nAntes se guarda una copia de cómo está ahora, por si quieres volver.`, { si: 'Restaurar' });
+          if (!ok) return;
+          try { E = aPanel(await api('/api/restaurar', { id: c.id })); iniciarHistoria(); estado('Copia restaurada'); imagenesCache = null; mostrar('copias', false); tostada('Copia restaurada. Tu web ha vuelto a esa versión.'); }
+          catch (e) { tostada(e.message, { tipo: 'error' }); }
+        } }, 'Restaurar'))));
+    };
+    v.append(tarjeta(null, null, h('div', { class: 'fila-botones', style: 'margin:0 0 6px' },
+      h('button', { class: 'boton', onclick: async () => { try { await api('/api/copia', { motivo: 'Copia hecha a mano' }); await pinta(); tostada('Copia hecha'); } catch (e) { tostada(e.message, { tipo: 'error' }); } } }, 'Hacer una copia ahora'),
+      h('button', { class: 'boton claro', onclick: () => api('/api/abrir', { cual: 'copias' }) }, 'Abrir la carpeta de copias')), lista));
+    await pinta();
+  }
+};
+
+async function pintarAvisos(lista, corto = false) {
+  lista.replaceChildren(h('li', { class: 'info' }, h('span', {}, 'Comprobando…')));
+  try {
+    let { resultado } = await api('/api/comprobar');
+    if (corto) resultado = resultado.filter(r => r.nivel !== 'info');
+    lista.replaceChildren(...resultado.map(r => h('li', { class: r.nivel }, h('span', {}, r.texto), r.ir ? h('a', { href: `#/${r.ir}` }, `Ir a ${NOMBRES[r.ir]}`) : null)));
+  } catch (e) { lista.replaceChildren(h('li', { class: 'error' }, h('span', {}, e.message))); }
+}
+
+// ================= Menú y navegación =================
+const SECCIONES = [
+  ['resumen', 'Resumen', null, 'M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10'],
+  ['portada', 'Portada', 'Contenido', 'M4 4h16v16H4zM4 9h16'], ['trabajos', 'Trabajos', 'Contenido', 'M3 7h18v13H3zM8 7V4h8v3'], ['servicios', 'Servicios', 'Contenido', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+  ['precios', 'Calculadora', 'Contenido', 'M5 3h14v18H5zM8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v6'], ['proceso', 'Proceso', 'Contenido', 'M4 6h16M4 12h10M4 18h6'],
+  ['preguntas', 'Sobre mí y preguntas', 'Contenido', 'M12 18h.01M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'],
+  ['contacto', 'Contacto y datos legales', 'Contenido', 'M3 5h18v14H3zM3 6l9 7 9-7'],
+  ['seo', 'Google y redes', 'Ajustes', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5'], ['imagenes', 'Imágenes', 'Ajustes', 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01'],
+  ['vista', 'Vista previa', 'Herramientas', 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
+  ['publicar', 'Comprobar y publicar', 'Herramientas', 'M12 3v12M7 8l5-5 5 5M4 15v5h16v-5'], ['copias', 'Copias de seguridad', 'Herramientas', 'M4 4h12v12H4zM8 8h12v12H8']
+];
+const NOMBRES = Object.fromEntries(SECCIONES.map(([id, t]) => [id, t]));
+function pintarMenu() {
+  let grupo;
+  $('#menu').replaceChildren(...SECCIONES.flatMap(([id, t, g, d]) => {
+    const r = [];
+    if (g !== grupo) { grupo = g; if (g) r.push(h('p', { class: 'grupo' }, g)); }
+    r.push(h('a', { href: `#/${id}`, 'aria-current': id === actual ? 'page' : null, html: svg(d) }, t));
+    return r;
+  }));
+}
+async function mostrar(id, subir = true) {
+  if (!VISTAS[id]) id = 'resumen';
+  const otra = id !== actual;
+  actual = id;
+  $('#titulo').textContent = NOMBRES[id];
+  document.title = `${NOMBRES[id]} · Panel del portfolio`;
+  pintarMenu();
+  const v = h('div');
+  $('#vista').replaceChildren(v);
+  if (subir) scrollTo(0, 0);
+  colocarDirecto(otra);
+  try { await VISTAS[id](v); } catch (e) { v.append(h('p', { class: 'ayuda', style: 'color:var(--rojo)' }, e.message)); }
+}
+addEventListener('hashchange', () => mostrar(location.hash.slice(2)));
+const ir = (id, elemento) => { irElemento = elemento || null; if (location.hash === `#/${id}`) mostrar(id); else location.hash = `#/${id}`; };
+
+// ================= Buscador (Ctrl + K) =================
+function opcionesBuscador() {
+  const c = E.contenido, o = [];
+  for (const [id, t] of SECCIONES) o.push({ t, tipo: 'Sección', hacer: () => ir(id) });
+  const anadir = (clave, arr, nuevo, t) => o.push({ t, tipo: 'Acción', hacer: () => { arr.push(nuevo); marcar(true); ir(clave, { clave, i: arr.length - 1 }); } });
+  o.push({ t: 'Guardar cambios', tipo: 'Acción', hacer: () => guardar() }, { t: 'Deshacer', tipo: 'Acción', hacer: deshacer }, { t: 'Rehacer', tipo: 'Acción', hacer: rehacer },
+    { t: 'Ver la web en otra pestaña', tipo: 'Acción', hacer: () => open('/web/', '_blank') },
+    { t: 'Comprobar la web', tipo: 'Acción', hacer: () => ir('publicar') }, { t: 'Crear paquete para publicar', tipo: 'Acción', hacer: () => ir('publicar') },
+    { t: 'Hacer una copia de seguridad', tipo: 'Acción', hacer: async () => { await api('/api/copia', { motivo: 'Copia hecha a mano' }); tostada('Copia hecha'); } },
+    { t: 'Subir una imagen', tipo: 'Acción', hacer: () => ir('imagenes') },
+    { t: `${vivo() ? 'Ocultar' : 'Mostrar'} la vista en directo`, tipo: 'Acción', hacer: () => $('#vivo').click() },
+    { t: `${auto() ? 'Desactivar' : 'Activar'} el guardado automático`, tipo: 'Acción', hacer: () => { $('#auto').click(); } },
+    { t: 'Ver los atajos de teclado', tipo: 'Acción', hacer: () => $('#d-atajos').showModal() });
+  anadir('trabajos', c.trabajos.lista, { nombre: 'Trabajo nuevo', descripcion: '', imagen: '', alt: '', enlace: '', textoEnlace: 'Ver web', oculto: true }, 'Añadir un trabajo');
+  anadir('preguntas', c.preguntas, { pregunta: '', respuesta: '' }, 'Añadir una pregunta');
+  anadir('precios', E.precios.extras, { nombre: '', detalle: '', tipo: 'precio', valor: 0, semanas: 0 }, 'Añadir una opción a la calculadora');
+  anadir('proceso', c.proceso.pasos, { titulo: '', texto: '' }, 'Añadir un paso');
+  c.trabajos.lista.forEach((x, i) => o.push({ t: x.nombre, tipo: 'Trabajo', hacer: () => ir('trabajos', { clave: 'trabajos', i }) }));
+  if (c.servicios) {
+    anadir('servicios', c.servicios.lista, { titulo: '', texto: '' }, 'Añadir un tipo de negocio a servicios');
+    c.servicios.lista.forEach((x, i) => o.push({ t: x.titulo || 'Servicio sin título', tipo: 'Servicio', hacer: () => ir('servicios', { clave: 'servicios', i }) }));
+  }
+  c.preguntas.forEach((x, i) => o.push({ t: x.pregunta || 'Pregunta sin texto', tipo: 'Pregunta', hacer: () => ir('preguntas', { clave: 'preguntas', i }) }));
+  E.precios.extras.forEach((x, i) => o.push({ t: x.nombre || 'Opción sin nombre', tipo: 'Opción', hacer: () => ir('precios', { clave: 'precios', i }) }));
+  c.proceso.pasos.forEach((x, i) => o.push({ t: x.titulo || 'Paso sin título', tipo: 'Paso', hacer: () => ir('proceso', { clave: 'proceso', i }) }));
+  [['email', 'Correo'], ['telefono', 'Teléfono'], ['nif', 'NIF'], ['direccion', 'Domicilio'], ['titular', 'Titular']].forEach(([, t]) => o.push({ t: `Cambiar ${t.toLowerCase()}`, tipo: 'Dato', hacer: () => ir('contacto') }));
+  return o;
+}
+let resultados = [], marcado = 0;
+function abrirBuscador() { if (!E) return; $('#b-texto').value = ''; filtrar(); $('#buscador').showModal(); $('#b-texto').focus(); }
+function filtrar() {
+  const q = normal($('#b-texto').value).trim(), todas = opcionesBuscador();
+  resultados = (q ? todas.filter(x => q.split(/\s+/).every(p => normal(x.t + ' ' + x.tipo).includes(p))) : todas.filter(x => x.tipo !== 'Dato')).slice(0, 40);
+  marcado = 0; pintarResultados();
+}
+function pintarResultados() {
+  $('#b-lista').replaceChildren(...(resultados.length ? resultados.map((r, i) => h('li', { role: 'option', 'aria-selected': String(i === marcado), onclick: () => elegir(i), onmousemove: () => { if (marcado !== i) { marcado = i; pintarResultados(); } } }, r.t, h('small', {}, r.tipo)))
+    : [h('li', { class: 'vacio' }, 'No encuentro nada con eso.')]));
+  $('#b-lista').children[marcado]?.scrollIntoView({ block: 'nearest' });
+}
+function elegir(i) { const r = resultados[i]; if (!r) return; $('#buscador').close(); r.hacer(); }
+$('#b-texto').addEventListener('input', filtrar);
+$('#b-texto').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); marcado = Math.min(resultados.length - 1, marcado + 1); pintarResultados(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); marcado = Math.max(0, marcado - 1); pintarResultados(); }
+  if (e.key === 'Enter') { e.preventDefault(); elegir(marcado); }
+});
+$('#buscador').addEventListener('click', e => { if (e.target === $('#buscador')) $('#buscador').close(); });
+$('#abrir-buscador').onclick = abrirBuscador;
+$('#ver-atajos').onclick = () => $('#d-atajos').showModal();
+
+// ================= Teclado =================
+addEventListener('keydown', e => {
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (ctrl && k === 's') { e.preventDefault(); guardar(); }
+  else if (ctrl && k === 'k') { e.preventDefault(); abrirBuscador(); }
+  else if (ctrl && !escribiendo() && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); rehacer(); }
+  else if (ctrl && !escribiendo() && k === 'z') { e.preventDefault(); deshacer(); }
+  else if (e.key === '?' && !escribiendo() && !document.querySelector('dialog[open]')) $('#d-atajos').showModal();
+});
+
+// ================= Inicio =================
+api('/api/datos').then(d => { E = aPanel(d); iniciarHistoria(); estado('Todo guardado'); mostrar(location.hash.slice(2) || 'resumen'); })
+  .catch(e => { estado(e.message, 'error'); $('#vista').replaceChildren(h('p', {}, `No he podido leer tus datos: ${e.message}`)); });
+}
+</script>
+</body>
+</html>

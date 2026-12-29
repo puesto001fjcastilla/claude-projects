@@ -1,0 +1,182 @@
+{
+  "bizcocho": [
+    {
+      "id": "vainilla",
+      "nombre": "Vainilla",
+      "precio": 0,
+      "color": "#f1d49b"
+    },
+    {
+      "id": "chocolate",
+      "nombre": "Chocolate",
+      "precio": 2,
+      "color": "#6b3a28"
+    },
+    {
+      "id": "redvelvet",
+      "nombre": "Red velvet",
+      "precio": 3,
+      "color": "#a3283b"
+    },
+    {
+      "id": "zanahoria",
+      "nombre": "Zanahoria",
+      "precio": 2,
+      "color": "#d99350"
+    },
+    {
+      "id": "limon",
+      "nombre": "Limón",
+      "precio": 1,
+      "color": "#f4e08a"
+    }
+  ],
+  "relleno": [
+    {
+      "id": "quesocrema",
+      "nombre": "Queso crema",
+      "precio": 0,
+      "color": "#fff6ee"
+    },
+    {
+      "id": "ganache",
+      "nombre": "Ganache",
+      "precio": 2,
+      "color": "#5a2e22"
+    },
+    {
+      "id": "frambuesa",
+      "nombre": "Frambuesa",
+      "precio": 2,
+      "color": "#b8435a"
+    },
+    {
+      "id": "dulceleche",
+      "nombre": "Dulce de leche",
+      "precio": 2,
+      "color": "#c58a50"
+    },
+    {
+      "id": "pistacho",
+      "nombre": "Pistacho",
+      "precio": 4,
+      "color": "#a5b27a"
+    }
+  ],
+  "cobertura": [
+    {
+      "id": "blanco",
+      "nombre": "Blanco roto",
+      "precio": 0,
+      "color": "#fbf6ee",
+      "topping": "#d8c3a0"
+    },
+    {
+      "id": "crema",
+      "nombre": "Mantequilla",
+      "precio": 0,
+      "color": "#f1e2c2",
+      "topping": "#9a5a22"
+    },
+    {
+      "id": "salvia",
+      "nombre": "Salvia",
+      "precio": 0,
+      "color": "#d6dcc4",
+      "topping": "#fbf6ee"
+    },
+    {
+      "id": "rosa",
+      "nombre": "Rosa palo",
+      "precio": 0,
+      "color": "#ecd3cc",
+      "topping": "#8e2430"
+    },
+    {
+      "id": "choco",
+      "nombre": "Chocolate",
+      "precio": 2,
+      "color": "#7a4330",
+      "topping": "#3d1f17"
+    }
+  ],
+  "tamano": [
+    {
+      "id": "8",
+      "nombre": "8 raciones",
+      "precio": 34,
+      "pisos": 1
+    },
+    {
+      "id": "15",
+      "nombre": "15 raciones",
+      "precio": 52,
+      "pisos": 1
+    },
+    {
+      "id": "25",
+      "nombre": "25 raciones, 2 pisos",
+      "precio": 85,
+      "pisos": 2
+    },
+    {
+      "id": "40",
+      "nombre": "40 raciones, 3 pisos",
+      "precio": 130,
+      "pisos": 3
+    }
+  ],
+  "extras": [
+    {
+      "id": "flores",
+      "nombre": "Flores comestibles",
+      "precio": 6,
+      "deco": "flores"
+    },
+    {
+      "id": "fresas",
+      "nombre": "Fruta fresca",
+      "precio": 5,
+      "deco": "fresas"
+    },
+    {
+      "id": "oro",
+      "nombre": "Pan de oro",
+      "precio": 7,
+      "deco": "oro"
+    },
+    {
+      "id": "velas",
+      "nombre": "Velas",
+      "precio": 3,
+      "deco": "velas"
+    },
+    {
+      "id": "goteo",
+      "nombre": "Goteo",
+      "precio": 4
+    },
+    {
+      "id": "topper",
+      "nombre": "Topper con nombre",
+      "precio": 8
+    }
+  ],
+  "dietas": [
+    {
+      "id": "singluten",
+      "nombre": "Sin gluten",
+      "precio": 4
+    },
+    {
+      "id": "sinlactosa",
+      "nombre": "Sin lactosa",
+      "precio": 4
+    },
+    {
+      "id": "vegana",
+      "nombre": "Vegana",
+      "precio": 6
+    }
+  ]
+}
