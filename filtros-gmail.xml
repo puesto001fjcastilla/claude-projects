@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>
+	<title>Mail Filters</title>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(confirmar-envio@amazon.es OR shipment-tracking@amazon.es)'/>
+		<apps:property name='label' value='Compras y envíos'/>
+		<apps:property name='shouldArchive' value='true'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(notifications-noreply@linkedin.com OR messages-noreply@linkedin.com OR updates-noreply@linkedin.com OR games-discovery-noreply@linkedin.com OR support@elegantthemes.com OR no-reply@amazonmusic.com OR elcorteingles@mc.elcorteingles.es OR carrefoures@enviosemail.carrefour.es OR novedades@amazon.es OR support@ftmo.com OR alerts@notifications.soundcloud.com OR info@announcements.soundcloud.com OR familyclub@comunicaciones.toysrus.es OR info@reply.es.shop-canda.com OR info@mklnews.merkal.com OR hello@mail.toogoodtogo.es OR infos@news.alupe.es OR hello@email.feverup.com OR candlelight@email.feverup.com OR alsa@e.alsa.com OR formacion@ipartek.com) -subject:(factura OR recibo OR contraseña OR seguridad OR contrato OR reembolso OR &quot;inicio de sesión&quot;)'/>
+		<apps:property name='label' value='Boletines'/>
+		<apps:property name='shouldArchive' value='true'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(info@mail.widilo.es OR santander@emailing.bancosantander-mail.es OR atresplayer@mail.atresplayer.com OR informacion@thebigschool.com OR mail@info.compramostucoche.es OR email@comm.idagio.com OR miravia@promotion.miravia.es OR disneyplus@messaging.disneyplus.com OR ayuda@javilinares.com OR noreply@notificaciones.elnuevodia.com OR hola@mail.kfc.es OR info@mail.lidlplus.es OR noreply@news.paypal.com OR noreply@mail.audible.es OR newsletters@audible.es OR noresponder@club.fiftyoutlet.com OR shellclubsmart@marketing.disagrupo.es OR news+id006286@vipdistrict.com OR formacion.trabajos@b.trabajos.com OR email.campaign@sg.booking.com OR comunicaciones@cliente.caixabankpc.com) -subject:(factura OR recibo OR contraseña OR seguridad OR contrato OR reembolso OR &quot;inicio de sesión&quot;)'/>
+		<apps:property name='label' value='Boletines'/>
+		<apps:property name='shouldArchive' value='true'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(enrique@tradeando.net OR carlos@libertadinmobiliaria.es OR contact@marketing.hopla.finance OR thetradingblueprint@h.kajabimail.net OR books-ywampublishing.com@shared1.ccsend.com OR info@vomusa.org OR clomembership@birds.cornell.edu OR contacto@abogadoscristianos.es OR peticiones@hazteoir.org OR comunicaciones@puertasabiertas.org OR holajuniors@substack.com OR hello@ollama.com OR newsletter@service.tiktok.com OR info@getquin.com OR customer-reviews-messages@amazon.es OR marketplace-messages@amazon.es OR hola@es.gelt.com OR newsletter@digital.joolz.com OR news@news.wallapop.com OR hello@eu-news-br.yotoplay.com OR info@news2.avatrade.com) -subject:(factura OR recibo OR contraseña OR seguridad OR contrato OR reembolso OR &quot;inicio de sesión&quot;)'/>
+		<apps:property name='label' value='Boletines'/>
+		<apps:property name='shouldArchive' value='true'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(vehiculosocasion@coches.net OR noreply@alertas.pisos.com OR enviosfotocasa@fotocasa.es OR novedades.fotocasa@novedades.fotocasa.es)'/>
+		<apps:property name='label' value='Boletines'/>
+		<apps:property name='shouldArchive' value='true'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:noresponder@idealista.com subject:(anuncios OR inmuebles)'/>
+		<apps:property name='label' value='Boletines'/>
+		<apps:property name='shouldArchive' value='true'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:calendar-notification@google.com subject:(&quot;Agenda diaria&quot; OR &quot;ningún evento programado&quot;)'/>
+		<apps:property name='label' value='Boletines'/>
+		<apps:property name='shouldArchive' value='true'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:santanderinforma subject:&quot;nuevo movimiento en tu cuenta&quot;'/>
+		<apps:property name='label' value='Banco'/>
+		<apps:property name='shouldArchive' value='true'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:santanderinforma@comunicaciones.bancosantander.es -subject:&quot;nuevo movimiento en tu cuenta&quot;'/>
+		<apps:property name='label' value='Banco'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(notificaciones@myinvestor.es OR donotreply@interactivebrokers.com OR noreply@service.scalable.capital OR bancaonline@bancosantander.es)'/>
+		<apps:property name='label' value='Banco'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(noreply@financieraelcorteingles.es OR sfc@enviosemail.carrefour.es OR noreply@cofidis.es) subject:(extracto OR documento OR contrato OR condiciones)'/>
+		<apps:property name='label' value='Banco'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(factura@factura.energiaxxi.com OR factura@factura.endesaclientes.com OR help@acct.epicgames.com OR servicio@paypal.es OR noreply@service.paypal.com OR attcliente@elcorteingles.es OR no-reply.ticketes@decathlon.com OR digimobil.no-reply@bulkmail.digimobil.es)'/>
+		<apps:property name='label' value='Recibos'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(auto-confirm@amazon.es OR order-update@amazon.es OR devolucion@amazon.es OR transaction@notice.aliexpress.com OR correos@correos.com OR infoenvios@mail.seur.info OR no-reply@tip-sa.com OR repartos@carrefour.com)'/>
+		<apps:property name='label' value='Compras y envíos'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='subject:(&quot;alerta de seguridad&quot; OR &quot;inicio de sesión&quot; OR &quot;código de verificación&quot; OR &quot;new login&quot; OR &quot;new sign-in&quot;)'/>
+		<apps:property name='label' value='Seguridad'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(seg-social.es OR dgt.es OR correo.gob.es OR juntadeandalucia.es OR granada.org OR sedelectronica.es OR itvcita.com)'/>
+		<apps:property name='label' value='Citas y trámites'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(lineadirecta.es OR metlife.es OR elcorteinglesseguros.es OR seguroseci.es)'/>
+		<apps:property name='label' value='Seguros'/>
+	</entry>
+	<entry>
+		<category term='filter'></category>
+		<title>Mail Filter</title>
+		<content></content>
+		<apps:property name='hasTheWord' value='from:(codegra.es OR diezsoftware.com OR quironprevencion.com OR gpandalucia.es)'/>
+		<apps:property name='label' value='Trabajo'/>
+	</entry>
+</feed>
